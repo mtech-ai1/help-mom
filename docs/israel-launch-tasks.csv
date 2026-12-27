@@ -7,13 +7,13 @@ P05,Desktop app,Check the Hebrew of macOS and GNOME labels on real systems,todo,
 P06,Desktop app,Record Hebrew clips for the transcription evals,todo,Aviad,P1,P01,"Needs GEMINI_API_KEY and costs money: add three or more Hebrew texts to crates/transcription-evals/clips/clips.json and run mise run transcription-evals:clips. Until then one test of cyrano-transcription-evals fails"
 P07,Desktop app,Add Hebrew cases and screenshots to the guidance evals and run them,todo,Aviad,P1,P01,"Costs money; tells how well each model guides in Hebrew before you sell it"
 P08,Desktop app,Try Hebrew speech recognition and speech synthesis with real keys (OpenAI and Gemini),todo,Aviad,P0,P01,"Not testable in the build sandbox: no keys and no audio device"
-P09,Desktop app,Build and run the app on a Mac and on Ubuntu in Hebrew end to end,todo,Aviad,P0,P03;P04,"The entrypoint crate could not be compiled in the sandbox (clang 21 unavailable); CI will tell"
+P09,Desktop app,Build and run the app on a Mac and on Ubuntu in Hebrew end to end,in progress,Aviad,P0,P03;P04,"Done on Linux under a virtual display: the release binary ran one whole AI support session in Hebrew against the fake server (shortcut, listening, transcription, guidance, click step, done). Still to do: a Mac, and real speech with real keys"
 P10,Desktop app,Hebrew text fields: cursor and selection inside a field that holds Hebrew,todo,Claude,P2,P04,"The text reads correctly and typing works, but the cursor and the selection show at the mirrored place: egui has no bidi text editing"
 P12,Desktop app,Smaller right-to-left gaps in the settings window,todo,Claude,P2,P04,"Scroll bars stay on the right; centred multi-line Hebrew is centred as a block; level bars run left to right; a bold place name on the permissions page is not bold in Hebrew"
 P13,Desktop app,Cyrano's server must accept the language code he,blocked,Upstream,P1,P01,Only matters for the hosted Cyrano provider; own OpenAI or Gemini keys are unaffected
 P11,Desktop app,Windows build,blocked,Upstream,P0,,"Most Israeli parents use Windows. Upstream says coming soon. Selling before it exists limits you to Mac and Linux households"
 S01,Support app,Hebrew texts and right-to-left pages in the helper's browser app,done,Claude,P0,,
-S02,Support app,Try a real remote support session in Hebrew between two machines,todo,Aviad,P0,S01;P09,WebRTC peers cannot connect in the sandbox so 12 existing tests could not run there
+S02,Support app,Try a real remote support session in Hebrew between two machines,todo,Aviad,P0,S01;P09,"WebRTC peers cannot connect in the build sandbox: the same 12 tests fail there on the untouched code too"
 W01,Site,Hebrew language and right-to-left layout for the existing pages,done,Claude,P0,,"At /he/; English stays at the root so that existing links keep working"
 W02,Site,Landing page for adult children (buyer),done,Claude,P0,W01,/he/lahorim-shelakhem/
 W03,Site,Landing page for parents (user),done,Claude,P0,W01,/he/atzmaim-bamachshev/

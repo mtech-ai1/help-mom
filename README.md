@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/eb735252-4914-48e5-9360-ab777f7ec638
 - **No account required:** Bring your own AI provider (OpenAI or Google Gemini),
   so you control who sees what.
 - **Speaks their language:** Available in English, Italian, Lithuanian, Spanish,
-  French, German, Portuguese, and Polish.
+  French, German, Portuguese, Polish, and Hebrew.
 
 ## Install
 

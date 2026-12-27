@@ -8,6 +8,7 @@ use crate::text::{
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -17,6 +18,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -34,6 +36,7 @@ pub(crate) fn language_name(language: Language) -> &'static str {
         Language::German => "Deutsch",
         Language::Portuguese => "Português",
         Language::Polish => "Polski",
+        Language::Hebrew => "עברית",
     }
 }
 
@@ -82,6 +85,7 @@ impl SettingsText {
             Language::German => &GERMAN,
             Language::Portuguese => &PORTUGUESE,
             Language::Polish => &POLISH,
+            Language::Hebrew => &HEBREW,
         }
     }
 }

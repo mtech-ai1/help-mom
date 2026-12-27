@@ -13,6 +13,7 @@ pub(crate) fn ai_support_session_language(
         cyrano_configuration::Language::German => cyrano_ai_support_session::Language::German,
         cyrano_configuration::Language::Portuguese => cyrano_ai_support_session::Language::Portuguese,
         cyrano_configuration::Language::Polish => cyrano_ai_support_session::Language::Polish,
+        cyrano_configuration::Language::Hebrew => cyrano_ai_support_session::Language::Hebrew,
     }
 }
 
@@ -27,5 +28,6 @@ pub(crate) fn cloud_language(language: cyrano_configuration::Language) -> cyrano
         cyrano_configuration::Language::German => cyrano_cloud_client::Language::De,
         cyrano_configuration::Language::Portuguese => cyrano_cloud_client::Language::Pt,
         cyrano_configuration::Language::Polish => cyrano_cloud_client::Language::Pl,
+        cyrano_configuration::Language::Hebrew => cyrano_cloud_client::Language::He,
     }
 }

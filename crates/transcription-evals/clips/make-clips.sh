@@ -29,6 +29,7 @@ language_name() {
         german) echo "German" ;;
         portuguese) echo "European Portuguese" ;;
         polish) echo "Polish" ;;
+        hebrew) echo "Hebrew" ;;
         *)
             echo "make-clips: no language name for $1" >&2
             exit 1
@@ -46,6 +47,7 @@ voice() {
         german) echo "Despina" ;;
         portuguese) echo "Erinome" ;;
         polish) echo "Laomedeia" ;;
+        hebrew) echo "Sulafat" ;;
         *)
             echo "make-clips: no voice for $1" >&2
             exit 1

@@ -128,6 +128,7 @@ fn language_code(language: cyrano_ai_support_session::Language) -> &'static str 
         cyrano_ai_support_session::Language::German => "de",
         cyrano_ai_support_session::Language::Portuguese => "pt",
         cyrano_ai_support_session::Language::Polish => "pl",
+        cyrano_ai_support_session::Language::Hebrew => "he",
     }
 }
 
@@ -143,7 +144,7 @@ mod tests {
         // Verify
         assert_eq!(
             session_update["session"]["audio"]["input"]["transcription"]["languages"],
-            json!(["it", "en", "lt", "es", "fr", "de", "pt", "pl"])
+            json!(["it", "en", "lt", "es", "fr", "de", "pt", "pl", "he"])
         );
     }
 }

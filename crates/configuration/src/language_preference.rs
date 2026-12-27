@@ -27,10 +27,12 @@ pub enum LanguagePreference {
     Portuguese,
     #[serde(rename = "pl")]
     Polish,
+    #[serde(rename = "he")]
+    Hebrew,
 }
 
 impl LanguagePreference {
-    pub const ALL: [LanguagePreference; 9] = [
+    pub const ALL: [LanguagePreference; 10] = [
         LanguagePreference::Auto,
         LanguagePreference::Italian,
         LanguagePreference::English,
@@ -40,6 +42,7 @@ impl LanguagePreference {
         LanguagePreference::German,
         LanguagePreference::Portuguese,
         LanguagePreference::Polish,
+        LanguagePreference::Hebrew,
     ];
 
     /// The language it chooses, when the operating system's locale is
@@ -55,6 +58,7 @@ impl LanguagePreference {
             LanguagePreference::German => Language::German,
             LanguagePreference::Portuguese => Language::Portuguese,
             LanguagePreference::Polish => Language::Polish,
+            LanguagePreference::Hebrew => Language::Hebrew,
         }
     }
 }

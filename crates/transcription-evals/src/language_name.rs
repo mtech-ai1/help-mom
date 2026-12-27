@@ -11,5 +11,6 @@ pub(crate) fn language_name(language: Language) -> &'static str {
         Language::German => "german",
         Language::Portuguese => "portuguese",
         Language::Polish => "polish",
+        Language::Hebrew => "hebrew",
     }
 }

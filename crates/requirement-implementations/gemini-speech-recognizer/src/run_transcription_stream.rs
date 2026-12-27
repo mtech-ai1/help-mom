@@ -139,6 +139,7 @@ fn language_code(language: Language) -> &'static str {
         Language::German => "de-DE",
         Language::Portuguese => "pt-PT",
         Language::Polish => "pl-PL",
+        Language::Hebrew => "he-IL",
     }
 }
 
@@ -236,7 +237,7 @@ mod tests {
         // Verify
         assert_eq!(
             setup["setup"]["inputAudioTranscription"]["languageCodes"],
-            json!(["it-IT", "en-US", "lt-LT", "es-ES", "fr-FR", "de-DE", "pt-PT", "pl-PL"])
+            json!(["it-IT", "en-US", "lt-LT", "es-ES", "fr-FR", "de-DE", "pt-PT", "pl-PL", "he-IL"])
         );
     }
 }

@@ -89,6 +89,7 @@ fn language_preference_name(language_preference: LanguagePreference, preferences
         LanguagePreference::German => language_name(Language::German).to_string(),
         LanguagePreference::Portuguese => language_name(Language::Portuguese).to_string(),
         LanguagePreference::Polish => language_name(Language::Polish).to_string(),
+        LanguagePreference::Hebrew => language_name(Language::Hebrew).to_string(),
     }
 }
 

@@ -1,6 +1,7 @@
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -10,6 +11,7 @@ mod spanish;
 pub(crate) use english::ENGLISH;
 pub(crate) use french::FRENCH;
 pub(crate) use german::GERMAN;
+pub(crate) use hebrew::HEBREW;
 pub(crate) use italian::ITALIAN;
 pub(crate) use lithuanian::LITHUANIAN;
 pub(crate) use polish::POLISH;

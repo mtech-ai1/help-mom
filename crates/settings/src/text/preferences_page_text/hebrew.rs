@@ -1,0 +1,35 @@
+use super::PreferencesPageText;
+use crate::text::SpecialKeyNames;
+
+pub(crate) const HEBREW: PreferencesPageText = PreferencesPageText {
+    title: "העדפות",
+    language_label: "שפה",
+    language_auto_template: "שפת המחשב ({language})",
+    shortcut_label: "בקשת עזרה",
+    shortcut_click_to_change: "לחצו כדי לשנות",
+    shortcut_press_new_key: "לחצו על המקש החדש…",
+    shortcut_fn_hint: "ב-MacBook, החזיקו גם את fn.",
+    shortcut_unregistered: "Cyrano לא יכול להשתמש במקש הזה, אולי כי תוכנה אחרת משתמשת בו: בחרו מקש אחר.",
+    bound_shortcut_note: "אפשר לשנות אותו בהגדרות › יישומים › Cyrano",
+    shortcut_mode_label: "אופן השימוש במקש",
+    push_to_talk: "החזקה",
+    press_twice: "לחיצה, ושוב לחיצה",
+    read_aloud_label: "קול",
+    read_aloud_switch: "מקריא את הצעדים בקול",
+    sound_effects_label: "צלילים",
+    sound_effects_switch: "משמיע צלילים",
+    start_at_login_label: "הפעלה",
+    start_at_login_switch: "נפתח כשהמחשב נדלק",
+    update_installation_label: "עדכונים",
+    automatic_updates: "אוטומטי",
+    updates_asked_first: "שואל קודם",
+    special_key_names: SpecialKeyNames {
+        calculator: "מחשבון",
+        mail: "דואר",
+        computer: "מחשב",
+        media: "מדיה",
+        home_page: "דף הבית",
+        search: "חיפוש",
+        favourites: "מועדפים",
+    },
+};

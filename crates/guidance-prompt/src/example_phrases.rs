@@ -180,6 +180,26 @@ impl ExamplePhrases {
                 caution_detail: "Uwaga: to od razu zapłaci 84,30 zł twoją kartą.",
                 session_summary: "W programie skanera: kartka zeskanowana przyciskiem Skanuj, plik zapisany w folderze Dokumenty.",
             },
+            // Every word that addresses the user is in the plural, which
+            // shows no gender; the quotation marks are gershayim.
+            Language::Hebrew => ExamplePhrases {
+                language_name: "Hebrew",
+                instruction_form: "the plural imperative, never a gendered singular,",
+                label_quotes: ("״", "״"),
+                click_instructions: ["לחצו על ״סריקה״", "לחצו כאן לחיצה כפולה"],
+                manual_instruction: "הניחו את הדף בסורק, כשהצד המודפס כלפי מטה.",
+                show_instruction: "זה כאן",
+                step_detail: "תוכנת הסורק תיפתח.",
+                show_detail: "הכפתור ששומר את הקובץ.",
+                done_message: "הסריקה מוכנה.",
+                area_show: "המדפסת לא נמצאה",
+                area_show_detail: "המחשב לא מצליח להתחבר אליה: אולי היא כבויה.",
+                suggested_action_label: "לחבר אותה מחדש",
+                suggested_action_question: "ומה אם כבר שילמתי?",
+                suggested_action_request: "אני רוצה שהמדפסת תעבוד",
+                caution_detail: "שימו לב: הלחיצה הזו תחייב מיד את הכרטיס שלכם ב-84.30 ₪.",
+                session_summary: "בתוכנת הסורק סרקתם את הדף בעזרת הכפתור סריקה ושמרתם את הקובץ בתיקייה מסמכים.",
+            },
         }
     }
 }

@@ -11,5 +11,6 @@ pub(crate) fn wire_language(language: cyrano_ai_support_session::Language) -> La
         cyrano_ai_support_session::Language::German => Language::De,
         cyrano_ai_support_session::Language::Portuguese => Language::Pt,
         cyrano_ai_support_session::Language::Polish => Language::Pl,
+        cyrano_ai_support_session::Language::Hebrew => Language::He,
     }
 }

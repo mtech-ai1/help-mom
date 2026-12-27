@@ -15,5 +15,6 @@ pub const fn next_button_label(language: Language) -> &'static str {
         Language::German => "Weiter",
         Language::Portuguese => "Seguinte",
         Language::Polish => "Dalej",
+        Language::Hebrew => "הבא",
     }
 }

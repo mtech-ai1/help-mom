@@ -14,5 +14,6 @@ pub(crate) fn default_keychain_collection_label(language: Language) -> &'static 
         Language::German => "Standard-Schlüsselbund",
         Language::Portuguese => "Chaveiro predefinido",
         Language::Polish => "Domyślna baza kluczy",
+        Language::Hebrew => "קבוצת המפתחות כבררת המחדל",
     }
 }

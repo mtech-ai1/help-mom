@@ -156,6 +156,7 @@ fn session_update(language: Language, voice: &str) -> Value {
         Language::German => "German",
         Language::Portuguese => "Portuguese",
         Language::Polish => "Polish",
+        Language::Hebrew => "Hebrew",
     };
     json!({
         "type": "session.update",

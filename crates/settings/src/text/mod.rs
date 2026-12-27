@@ -1,7 +1,8 @@
 //! Everything the settings window shows, in each language: the window's own
 //! text, and each page's, addressing the reader as the panel does: Italian and
 //! Spanish with "tu" and "tú"; Lithuanian, French, German and Portuguese with
-//! the polite form; Polish with the informal imperative.
+//! the polite form; Polish with the informal imperative; Hebrew with the
+//! plural imperative, which shows no gender.
 
 mod advanced_page_text;
 mod ai_provider_page_text;

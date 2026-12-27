@@ -10,10 +10,11 @@ pub enum Language {
     German,
     Portuguese,
     Polish,
+    Hebrew,
 }
 
 impl Language {
-    pub const ALL: [Language; 8] = [
+    pub const ALL: [Language; 9] = [
         Language::Italian,
         Language::English,
         Language::Lithuanian,
@@ -22,5 +23,6 @@ impl Language {
         Language::German,
         Language::Portuguese,
         Language::Polish,
+        Language::Hebrew,
     ];
 }

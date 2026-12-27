@@ -7,6 +7,7 @@ use cyrano_cloud_protocol::Language;
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -16,6 +17,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -41,6 +43,7 @@ impl SignInPageText {
             Language::De => &GERMAN,
             Language::Pt => &PORTUGUESE,
             Language::Pl => &POLISH,
+            Language::He => &HEBREW,
         }
     }
 
@@ -57,6 +60,7 @@ impl SignInPageText {
             Language::De => "de",
             Language::Pt => "pt",
             Language::Pl => "pl",
+            Language::He => "he",
         };
         format!(
             "<!DOCTYPE html><html lang=\"{language_code}\"><head><meta charset=\"utf-8\"><title>Cyrano</title></head>\

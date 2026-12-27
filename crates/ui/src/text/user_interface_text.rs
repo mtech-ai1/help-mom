@@ -1,7 +1,9 @@
 //! Everything the user interface shows, in each language. Italian and Spanish address the user with "tu" and
 //! "tú"; Lithuanian, French, German and Portuguese with the polite form, as is
 //! natural towards an older person; Polish with the informal imperative, as
-//! Polish software does.
+//! Polish software does; Hebrew with the plural imperative, which is polite
+//! and shows no gender, never with a masculine or feminine singular nor a
+//! slash form.
 
 use cyrano_ai_support_session::Language;
 
@@ -10,6 +12,7 @@ use crate::text::remote_support_session_text::RemoteSupportSessionText;
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -19,6 +22,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -123,6 +127,7 @@ impl UserInterfaceText {
             Language::German => &GERMAN,
             Language::Portuguese => &PORTUGUESE,
             Language::Polish => &POLISH,
+            Language::Hebrew => &HEBREW,
         }
     }
 }

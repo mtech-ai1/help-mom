@@ -44,6 +44,7 @@ impl SpeechEndpoint {
                     Language::German => cyrano_cloud_client::Language::De,
                     Language::Portuguese => cyrano_cloud_client::Language::Pt,
                     Language::Polish => cyrano_cloud_client::Language::Pl,
+                    Language::Hebrew => cyrano_cloud_client::Language::He,
                 };
                 let speech_stream = cloud_client
                     .speech_stream(&SpeechStreamRequest { language })

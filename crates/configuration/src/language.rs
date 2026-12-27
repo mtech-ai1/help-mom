@@ -9,6 +9,7 @@ pub enum Language {
     German,
     Portuguese,
     Polish,
+    Hebrew,
 }
 
 impl Language {
@@ -28,6 +29,8 @@ impl Language {
             "de" => Language::German,
             "pt" => Language::Portuguese,
             "pl" => Language::Polish,
+            // Java and older systems still give Hebrew its code of before 1989.
+            "he" | "iw" => Language::Hebrew,
             _other_language_code => Language::English,
         }
     }
@@ -47,6 +50,18 @@ mod tests {
     fn a_posix_lithuanian_locale_gives_lithuanian() {
         // Exercise and verify
         assert_eq!(Language::of_locale(Some("lt_LT.UTF-8")), Language::Lithuanian);
+    }
+
+    #[test]
+    fn a_hebrew_locale_gives_hebrew() {
+        // Exercise and verify
+        assert_eq!(Language::of_locale(Some("he-IL")), Language::Hebrew);
+    }
+
+    #[test]
+    fn a_posix_locale_with_the_legacy_code_of_hebrew_gives_hebrew() {
+        // Exercise and verify
+        assert_eq!(Language::of_locale(Some("iw_IL.UTF-8")), Language::Hebrew);
     }
 
     #[test]

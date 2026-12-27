@@ -81,6 +81,7 @@ pub fn parse_guidance_answer(
         "de" => Language::German,
         "pt" => Language::Portuguese,
         "pl" => Language::Polish,
+        "he" => Language::Hebrew,
         other_language => return Err(format!("guidance in an unknown language {other_language:?}")),
     };
     let caution_level = caution_level(answer.caution_level.as_deref())?;

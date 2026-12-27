@@ -75,6 +75,7 @@ fn whatlang_lang(language: Language) -> Lang {
         Language::German => Lang::Deu,
         Language::Portuguese => Lang::Por,
         Language::Polish => Lang::Pol,
+        Language::Hebrew => Lang::Heb,
     }
 }
 
@@ -92,6 +93,7 @@ fn language_of(lang: Lang) -> Option<Language> {
         Lang::Deu => Some(Language::German),
         Lang::Por => Some(Language::Portuguese),
         Lang::Pol => Some(Language::Polish),
+        Lang::Heb => Some(Language::Hebrew),
         _other_language => None,
     }
 }

@@ -1,11 +1,14 @@
 //! What the panel shows of helper calls and remote support sessions, in each
 //! language. `{name}` stands for the helper's name. Lithuanian and Polish keep
-//! the name in the nominative, which they cannot decline. The languages
-//! address the user as the user interface does.
+//! the name in the nominative, which they cannot decline; Hebrew keeps it
+//! after a separate word, and out of the subject of a verb, which would show
+//! the helper's gender. The languages address the user as the user interface
+//! does.
 
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -15,6 +18,7 @@ mod spanish;
 pub(crate) use english::ENGLISH;
 pub(crate) use french::FRENCH;
 pub(crate) use german::GERMAN;
+pub(crate) use hebrew::HEBREW;
 pub(crate) use italian::ITALIAN;
 pub(crate) use lithuanian::LITHUANIAN;
 pub(crate) use polish::POLISH;

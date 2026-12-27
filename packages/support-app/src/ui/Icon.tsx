@@ -78,6 +78,12 @@ const STROKES = {
   grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
 };
 
+/**
+ * The icons that point forward, which the stylesheet turns to the left where
+ * the language is written from right to left.
+ */
+const POINTING_FORWARD: (keyof typeof STROKES)[] = ["chevron", "arrowRight"];
+
 interface Props {
   name: keyof typeof STROKES;
   size: number;
@@ -88,6 +94,7 @@ interface Props {
 export default function Icon({ name, size, strokeWidth = 2.2 }: Props) {
   return (
     <svg
+      className={POINTING_FORWARD.includes(name) ? "icon-forward" : undefined}
       aria-hidden="true"
       width={size}
       height={size}

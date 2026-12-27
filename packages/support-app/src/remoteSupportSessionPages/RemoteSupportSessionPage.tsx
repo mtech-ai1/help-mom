@@ -142,6 +142,8 @@ export default function RemoteSupportSessionPage({
     >
       <div
         className="stage-frame"
+        // The right in every language: the toolbar's place is measured from
+        // the page's left edge, as the screen is.
         style={{
           marginRight: placement?.reservedRight ?? 0,
           marginBottom: placement?.reservedBottom ?? 0,

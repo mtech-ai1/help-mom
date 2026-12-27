@@ -78,6 +78,8 @@ export default function SaveKeyPage({ receivedSupportKey, onSaved }: Props) {
           id={keyId}
           className="input"
           name="password"
+          // A support key is Latin letters and digits, in any language.
+          dir="ltr"
           autoComplete="new-password"
           type="password"
           readOnly

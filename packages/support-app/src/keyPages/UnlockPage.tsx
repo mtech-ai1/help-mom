@@ -71,6 +71,8 @@ export default function UnlockPage({
           id={keyId}
           className="input"
           name="password"
+          // A support key is Latin letters and digits, in any language.
+          dir="ltr"
           autoComplete="current-password"
           type="password"
           required

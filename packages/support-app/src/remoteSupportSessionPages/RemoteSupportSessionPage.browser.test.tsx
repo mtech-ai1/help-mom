@@ -7,6 +7,8 @@ import RemoteSupportSession from "../remoteSupportSession/RemoteSupportSession.t
 import emulateCoarsePointer from "../testing/emulateCoarsePointer.ts";
 import FakeDesktopApp from "../testing/FakeDesktopApp.ts";
 import toneMicrophone from "../testing/toneMicrophone.ts";
+import TextsContext from "../texts/TextsContext.ts";
+import textsFor from "../texts/textsFor.ts";
 import RemoteSupportSessionPage from "./RemoteSupportSessionPage.tsx";
 
 /**
@@ -247,6 +249,76 @@ it("keeps the tools under the user's portrait and voice on a short phone in land
     .querySelector('[role="toolbar"] button')!
     .getBoundingClientRect();
   expect(firstTool.top).toBeGreaterThanOrEqual(top.bottom);
+});
+
+it("keeps the tools at the right of the user's screen on a phone in landscape, in Hebrew", async () => {
+  // Setup SUT
+  await page.viewport(844, 390);
+  await emulateCoarsePointer();
+  const remoteSupportSession = new RemoteSupportSession({
+    remoteSupportSessionId: "U2Vzc2lvbi1pZGVudC0wMQ",
+    signaling: new FakeDesktopApp().signaling,
+    microphone: toneMicrophone(),
+    iceServers: [],
+  });
+
+  // Exercise
+  const { container } = await render(
+    <div dir="rtl" lang="he">
+      <TextsContext value={textsFor("he")}>
+        <RemoteSupportSessionPage
+          remoteSupportSession={remoteSupportSession}
+          remoteSupportSessionState={remoteSupportSession.state}
+          userProfile={{ name: "רבקה", photoUrl: null }}
+        />
+      </TextsContext>
+    </div>,
+  );
+
+  // Verify
+  const stage = container.querySelector(".stage")!.getBoundingClientRect();
+  const tools = container
+    .querySelector('[role="toolbar"]')!
+    .getBoundingClientRect();
+  expect(tools.left).toBeGreaterThanOrEqual(stage.right);
+});
+
+it("keeps the toolbar on the right of the user's screen in a wide window, in Hebrew", async () => {
+  // Setup SUT
+  await page.viewport(1280, 600);
+  const remoteSupportSession = new RemoteSupportSession({
+    remoteSupportSessionId: "U2Vzc2lvbi1pZGVudC0wMQ",
+    signaling: new FakeDesktopApp().signaling,
+    microphone: toneMicrophone(),
+    iceServers: [],
+  });
+
+  // Exercise
+  const { container } = await render(
+    <div dir="rtl" lang="he">
+      <TextsContext value={textsFor("he")}>
+        <RemoteSupportSessionPage
+          remoteSupportSession={remoteSupportSession}
+          remoteSupportSessionState={remoteSupportSession.state}
+          userProfile={{ name: "רבקה", photoUrl: null }}
+        />
+      </TextsContext>
+    </div>,
+  );
+
+  // Verify
+  const toolbar = page.getByRole("complementary", {
+    name: "תמיכה מרחוק עם רבקה",
+  });
+  const screen = container.querySelector(".screen")!;
+  // The screen moves over to make room once the stage has its new size.
+  await expect
+    .poll(
+      () =>
+        toolbar.element().getBoundingClientRect().left -
+        screen.getBoundingClientRect().right,
+    )
+    .toBeGreaterThan(0);
 });
 
 it("puts the toolbar upright on the right of the user's screen in a wide window", async () => {

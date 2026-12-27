@@ -1,16 +1,17 @@
 use std::sync::Arc;
 
 use cyrano_ai_support_session::Command;
-use cyrano_theme::{INK, Typeface};
+use cyrano_theme::{INK, LayoutDirection};
 use eframe::egui::epaint::RectShape;
 use eframe::egui::layers::ShapeIdx;
-use eframe::egui::text::LayoutJob;
 use eframe::egui::{
     Color32, Context, CornerRadius, CursorIcon, FontId, Galley, Id, Painter, Rect, Response, Sense, Shape, Stroke,
     StrokeKind, Ui, pos2, vec2,
 };
 
 use crate::panel::panel_button::PanelButton;
+use crate::panel::panel_layout_job::layout_panel_text;
+use crate::panel::right_to_left::{mirror_painted_shapes, mirrored_rect, next_shape};
 use crate::panel::tail_shapes::tail_shapes;
 use crate::placement::TailSide;
 use crate::text::UserInterfaceText;
@@ -37,6 +38,10 @@ pub(crate) struct PanelPainter<'a> {
     background: ShapeIdx,
     tail_fill: ShapeIdx,
     tail_outline: ShapeIdx,
+    /// The first shape of the content, which a right-to-left panel mirrors
+    /// once it is all painted: the box is the same either way, and the tail
+    /// points where the target is.
+    first_content_shape: ShapeIdx,
     panel_geometry: PanelGeometry,
     padding: f32,
     /// The border's colour and the tail's outline's, which a caution sets.
@@ -67,6 +72,9 @@ impl<'a> PanelPainter<'a> {
         let background = frame_painter.add(Shape::Noop);
         let tail_fill = frame_painter.add(Shape::Noop);
         let tail_outline = frame_painter.add(Shape::Noop);
+        let first_content_shape = next_shape(ui);
+        // For what paints in the panel without its text, as the icons do.
+        user_interface_text.layout_direction.install(ui.ctx());
         // While the box grows towards the content's height, the content
         // stays inside it.
         ui.shrink_clip_rect(panel_geometry.panel_box.shrink(BORDER_WIDTH));
@@ -77,6 +85,7 @@ impl<'a> PanelPainter<'a> {
             background,
             tail_fill,
             tail_outline,
+            first_content_shape,
             panel_geometry,
             padding,
             accent,
@@ -171,6 +180,16 @@ impl<'a> PanelPainter<'a> {
         layout_panel_text(self.painter(), text, font_id, colour, wrap_width)
     }
 
+    /// Where the pointer reaches what the panel painted in `rect`: on the
+    /// other side of a panel that runs from right to left, which is mirrored
+    /// once it is painted.
+    pub(crate) fn click_rect(&self, rect: Rect) -> Rect {
+        match self.user_interface_text.layout_direction {
+            LayoutDirection::LeftToRight => rect,
+            LayoutDirection::RightToLeft => mirrored_rect(rect, self.panel_geometry.panel_box.center().x),
+        }
+    }
+
     /// A paragraph across the whole content width.
     pub(crate) fn text(&mut self, text: &str, font_id: FontId, colour: Color32) {
         let galley = self.layout(text, font_id, colour, self.content_width());
@@ -182,7 +201,7 @@ impl<'a> PanelPainter<'a> {
     /// What a click on `rect` does, which the panel's own widgets, such as
     /// the indication's paging button, make clickable.
     pub(crate) fn interact(&self, rect: Rect, id: Id) -> Response {
-        self.ui.interact(rect, id, Sense::click()).on_hover_cursor(CursorIcon::PointingHand)
+        self.ui.interact(self.click_rect(rect), id, Sense::click()).on_hover_cursor(CursorIcon::PointingHand)
     }
 
     /// Sends `command` when the panel finishes, as a clicked button does.
@@ -193,7 +212,8 @@ impl<'a> PanelPainter<'a> {
     /// The panel's button, across the whole content width.
     pub(crate) fn button(&mut self, button: PanelButton) {
         let rect = Rect::from_min_size(pos2(self.left(), self.y), vec2(self.content_width(), BUTTON_HEIGHT));
-        if button.paint(self.ui, rect).clicked() {
+        let click_rect = self.click_rect(rect);
+        if button.paint(self.ui, rect, click_rect).clicked() {
             self.command = Some(button.command);
         }
         self.y += BUTTON_HEIGHT;
@@ -203,6 +223,9 @@ impl<'a> PanelPainter<'a> {
     /// the content needs.
     pub(crate) fn finish(self) -> PanelOutput {
         let panel_geometry = &self.panel_geometry;
+        if self.user_interface_text.layout_direction.is_right_to_left() {
+            mirror_painted_shapes(self.ui, self.first_content_shape, panel_geometry.panel_box.center().x);
+        }
         let height = (self.y + self.padding + BORDER_WIDTH - panel_geometry.panel_box.min.y).max(self.minimum_height);
         let background = RectShape::new(
             panel_geometry.panel_box,
@@ -218,27 +241,4 @@ impl<'a> PanelPainter<'a> {
         self.frame_painter.set(self.tail_outline, tail_outline);
         PanelOutput { height, command: self.command }
     }
-}
-
-/// `text` wrapped at `wrap_width`, in the type scale's line height for its
-/// size, as the panel lays it out: also before the panel is painted, to know
-/// its height.
-pub(crate) fn layout_panel_text(
-    painter: &Painter,
-    text: &str,
-    font_id: FontId,
-    colour: Color32,
-    wrap_width: f32,
-) -> Arc<Galley> {
-    painter.layout_job(panel_layout_job(text, font_id, colour, wrap_width))
-}
-
-/// The layout of [`layout_panel_text`], for a caller that limits its lines.
-pub(crate) fn panel_layout_job(text: &str, font_id: FontId, colour: Color32, wrap_width: f32) -> LayoutJob {
-    let line_height = Typeface::line_height(font_id.size);
-    let mut layout_job = LayoutJob::simple(text.to_string(), font_id, colour, wrap_width);
-    for section in &mut layout_job.sections {
-        section.format.line_height = Some(line_height);
-    }
-    layout_job
 }

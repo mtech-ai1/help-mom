@@ -5,7 +5,8 @@ use cyrano_theme::{Portrait, SECONDARY_TEXT, TEXT, Typeface, YELLOW};
 use eframe::egui::{Galley, Painter, Pos2, Rect, Stroke, StrokeKind, Vec2, pos2, vec2};
 
 use crate::cubic_bezier_easing::CubicBezierEasing;
-use crate::panel::panel_painter::{PanelPainter, layout_panel_text};
+use crate::panel::panel_layout_job::layout_panel_text;
+use crate::panel::panel_painter::PanelPainter;
 use crate::text::RemoteSupportSessionText;
 use crate::theme::{BORDER_WIDTH, TEXT_SIZE};
 

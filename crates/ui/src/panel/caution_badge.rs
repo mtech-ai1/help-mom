@@ -4,6 +4,7 @@ use eframe::egui::{CornerRadius, Rect, pos2};
 
 use crate::panel::badge::Badge;
 use crate::panel::icon::Icon;
+use crate::panel::panel_layout_job::layout_panel_label;
 use crate::panel::panel_painter::PanelPainter;
 use crate::theme::{BAND_HEIGHT, BAND_LABEL_SIZE, BORDER_WIDTH, PANEL_RADIUS};
 
@@ -43,7 +44,7 @@ fn paint_likely_scam_band(panel_painter: &mut PanelPainter<'_>) {
     let icon_left = panel_painter.left() + BAND_INSET;
     Icon::Warning.paint(painter, pos2(icon_left + BAND_ICON_SIZE / 2.0, band.center().y), BAND_ICON_SIZE, INK);
     let label = panel_painter.user_interface_text().likely_scam;
-    let label_galley = painter.layout_no_wrap(label.to_string(), Typeface::bold(BAND_LABEL_SIZE), INK);
+    let label_galley = layout_panel_label(painter, label, Typeface::bold(BAND_LABEL_SIZE), INK);
     let label_top = band.center().y - label_galley.size().y / 2.0;
     painter.galley(pos2(icon_left + BAND_ICON_SIZE + BAND_ICON_GAP, label_top), label_galley, INK);
     panel_painter.fill_tail_at_top(RED);

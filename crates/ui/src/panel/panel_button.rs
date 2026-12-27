@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use cyrano_ai_support_session::Command;
-use cyrano_theme::{INK, OUTLINE, RAISED, TEXT, YELLOW, YELLOW_HOVER};
-use eframe::egui::text::{LayoutJob, TextWrapping};
+use cyrano_theme::{INK, OUTLINE, RAISED, TEXT, YELLOW, YELLOW_HOVER, bidirectional_layout_job};
+use eframe::egui::text::TextFormat;
 
 use eframe::egui::{
     Color32, CornerRadius, CursorIcon, Galley, Id, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2,
@@ -53,21 +53,16 @@ impl PanelButton {
     /// label that the guidance model wrote may be too long for the button:
     /// it keeps to one line, cut short with "…".
     fn label_galley(&self, painter: &Painter, button_width: f32, colour: Color32) -> Arc<Galley> {
-        let mut label_layout_job =
-            LayoutJob::simple_singleline(self.label.clone(), Typeface::bold(BUTTON_LABEL_SIZE), colour);
-        label_layout_job.wrap = TextWrapping {
-            max_width: self.label_room(button_width),
-            max_rows: 1,
-            break_anywhere: false,
-            overflow_character: Some('…'),
-        };
-        painter.layout_job(label_layout_job)
+        let text_format = TextFormat::simple(Typeface::bold(BUTTON_LABEL_SIZE), colour);
+        let label_room = self.label_room(button_width);
+        painter.layout_job(bidirectional_layout_job(painter.ctx(), &self.label, text_format, label_room, 1))
     }
 
-    /// Paints the button in `rect` and returns its response.
-    pub(crate) fn paint(&self, ui: &mut Ui, rect: Rect) -> Response {
+    /// Paints the button in `rect` and returns its response to the pointer
+    /// in `click_rect`.
+    pub(crate) fn paint(&self, ui: &mut Ui, rect: Rect, click_rect: Rect) -> Response {
         let response = ui
-            .interact(rect, Id::unique(("panel-button", self.label.as_str(), self.emphasis)), Sense::click())
+            .interact(click_rect, Id::unique(("panel-button", self.label.as_str(), self.emphasis)), Sense::click())
             .on_hover_cursor(CursorIcon::PointingHand);
         let painter = ui.painter();
         let content_colour = match self.emphasis {

@@ -1,12 +1,14 @@
 use super::UserInterfaceText;
 use crate::text::remote_support_session_text;
 use cyrano_ai_support_session::{Language, next_button_label};
+use cyrano_theme::LayoutDirection;
 
 // The user's gender is unknown: the instructions address them in the plural
 // imperative, which shows none, and the buttons name their action with a noun
 // or an infinitive, as Hebrew software does. Cyrano speaks of himself in the
 // masculine.
 pub(super) const HEBREW: UserInterfaceText = UserInterfaceText {
+    layout_direction: LayoutDirection::RightToLeft,
     panel_title: "Cyrano",
     overlay_title: "Cyrano (הדרכה)",
     tray_icon_title: "Cyrano",

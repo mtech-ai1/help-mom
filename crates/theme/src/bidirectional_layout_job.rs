@@ -95,3 +95,55 @@ fn width_of(context: &Context, pieces: &[VisualPiece], text_format: &TextFormat)
     }
     context.fonts_mut(|fonts| fonts.layout_job(layout_job)).size().x
 }
+
+#[cfg(test)]
+mod tests {
+    use eframe::egui::{Color32, FontId};
+
+    use super::*;
+    use crate::Typeface;
+
+    #[test]
+    fn the_lines_of_a_wrapped_hebrew_paragraph_end_at_the_same_right_edge() {
+        // Setup SUT
+        let context = Context::default();
+        Typeface::install(&context);
+
+        // Exercise
+        let mut right_edges = Vec::new();
+        context
+            .run_ui(Default::default(), |ui| {
+                let text_format = TextFormat::simple(FontId::proportional(20.0), Color32::WHITE);
+                let text = "פתחו את Google Chrome ולחצו על הכפתור הכחול שבראש העמוד";
+                let layout_job = bidirectional_layout_job(ui.ctx(), text, text_format, 200.0, usize::MAX);
+                let galley = ui.painter().layout_job(layout_job);
+                right_edges = galley.rows.iter().map(|placed_row| placed_row.rect().max.x.round()).collect();
+            })
+            .drop_without_applying_deltas();
+
+        // Verify
+        assert!(right_edges.len() > 1);
+        assert!(right_edges.iter().all(|right_edge| *right_edge == right_edges[0]));
+    }
+
+    #[test]
+    fn a_hebrew_text_longer_than_its_allowed_lines_keeps_only_those_lines() {
+        // Setup SUT
+        let context = Context::default();
+        Typeface::install(&context);
+
+        // Exercise
+        let mut line_count = 0;
+        context
+            .run_ui(Default::default(), |ui| {
+                let text_format = TextFormat::simple(FontId::proportional(20.0), Color32::WHITE);
+                let text = "פתחו את Google Chrome ולחצו על הכפתור הכחול שבראש העמוד";
+                let layout_job = bidirectional_layout_job(ui.ctx(), text, text_format, 200.0, 2);
+                line_count = ui.painter().layout_job(layout_job).rows.len();
+            })
+            .drop_without_applying_deltas();
+
+        // Verify
+        assert_eq!(line_count, 2);
+    }
+}

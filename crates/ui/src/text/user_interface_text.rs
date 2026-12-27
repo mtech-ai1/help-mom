@@ -6,6 +6,7 @@
 //! slash form.
 
 use cyrano_ai_support_session::Language;
+use cyrano_theme::LayoutDirection;
 
 use crate::text::remote_support_session_text::RemoteSupportSessionText;
 
@@ -31,6 +32,8 @@ use spanish::SPANISH;
 
 /// The user interface's fixed text in one language.
 pub(crate) struct UserInterfaceText {
+    /// Which way the language is written, and the panel runs.
+    pub(crate) layout_direction: LayoutDirection,
     /// The window titles, which a taskbar may show.
     pub(crate) panel_title: &'static str,
     pub(crate) overlay_title: &'static str,

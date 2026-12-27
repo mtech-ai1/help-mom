@@ -1,6 +1,7 @@
 mod gallery_case;
 mod gallery_cases;
 mod gallery_index;
+mod hebrew_cases;
 mod long_text_cases;
 mod paint_made_up_screen;
 mod panel_cases;

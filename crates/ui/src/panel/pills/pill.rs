@@ -1,11 +1,13 @@
 use std::borrow::Cow;
-use std::f32::consts::TAU;
 
 use cyrano_ai_support_session::Command;
 use cyrano_theme::{INK, OUTLINE, RAISED, RED, SECONDARY_TEXT, TEXT, Typeface, YELLOW};
 use eframe::egui::{CornerRadius, CursorIcon, Id, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use crate::panel::icon::Icon;
+use crate::panel::panel_layout_job::layout_panel_label;
+use crate::panel::pills::pulse::{PULSE, pulse};
+use crate::panel::right_to_left::{mirror_painted_shapes, mirrored_rect, next_shape};
 use crate::text::UserInterfaceText;
 use crate::theme::{PILL_GAP, PILL_HEIGHT, PILLS_BAND};
 
@@ -18,9 +20,6 @@ const PADDING_BEFORE_ICON: f32 = 14.0;
 const PADDING_AFTER_LABEL: f32 = 18.0;
 const ICON_GAP: f32 = 8.0;
 const OUTLINE_WIDTH: f32 = 2.0;
-/// One pulse of the sound waves while the voice reads, in seconds. The outer
-/// wave follows the inner one a quarter of a pulse later.
-const PULSE: f32 = 1.0;
 
 /// One of the small buttons outside the panel's box, which carry
 /// the actions on the window itself. In a row the main one is last.
@@ -55,7 +54,9 @@ pub(crate) enum Pill {
 
 impl Pill {
     /// Paints `pills` side by side at the right end of `band`, and returns
-    /// the command of the one clicked.
+    /// the command of the one clicked. In a language written from right to
+    /// left the row is mirrored in the band once it is painted, as the panel
+    /// is, and each pill takes its clicks where it ends up.
     pub(crate) fn paint_row(
         ui: &mut Ui,
         pills: &[Pill],
@@ -64,11 +65,17 @@ impl Pill {
         user_interface_text: &UserInterfaceText,
     ) -> Option<Command> {
         let pill_rects = Pill::row_rects(ui.painter(), pills, band, user_interface_text);
+        let is_right_to_left = user_interface_text.layout_direction.is_right_to_left();
+        let first_shape = next_shape(ui);
         let mut command = None;
         for (pill, pill_rect) in pills.iter().zip(pill_rects) {
-            if let Some(clicked_command) = pill.paint(ui, pill_rect, time, user_interface_text) {
+            let click_rect = if is_right_to_left { mirrored_rect(pill_rect, band.center().x) } else { pill_rect };
+            if let Some(clicked_command) = pill.paint(ui, pill_rect, click_rect, time, user_interface_text) {
                 command = Some(clicked_command);
             }
+        }
+        if is_right_to_left {
+            mirror_painted_shapes(ui, first_shape, band.center().x);
         }
         command
     }
@@ -157,7 +164,7 @@ impl Pill {
     fn width(&self, painter: &Painter, user_interface_text: &UserInterfaceText) -> f32 {
         match self.label(user_interface_text) {
             Some(label) => {
-                let label_width = painter.layout_no_wrap(label.into_owned(), Typeface::bold(LABEL_SIZE), TEXT).size().x;
+                let label_width = layout_panel_label(painter, &label, Typeface::bold(LABEL_SIZE), TEXT).size().x;
                 PADDING_BEFORE_ICON + ICON_SIZE + ICON_GAP + label_width + PADDING_AFTER_LABEL
             }
             None => PILL_HEIGHT,
@@ -165,12 +172,19 @@ impl Pill {
     }
 
     /// Paints the pill in `rect`, and returns its command when it was
-    /// clicked.
-    fn paint(&self, ui: &mut Ui, rect: Rect, time: f64, user_interface_text: &UserInterfaceText) -> Option<Command> {
+    /// clicked, in `click_rect`.
+    fn paint(
+        &self,
+        ui: &mut Ui,
+        rect: Rect,
+        click_rect: Rect,
+        time: f64,
+        user_interface_text: &UserInterfaceText,
+    ) -> Option<Command> {
         let (hovered, clicked_command) = match self.command() {
             Some(command) => {
                 let response = ui
-                    .interact(rect, Id::unique(("panel-pill", self)), Sense::click())
+                    .interact(click_rect, Id::unique(("panel-pill", self)), Sense::click())
                     .on_hover_cursor(CursorIcon::PointingHand);
                 (response.hovered(), response.clicked().then_some(command))
             }
@@ -196,7 +210,7 @@ impl Pill {
             Some(label) => {
                 let icon_centre = pos2(rect.min.x + PADDING_BEFORE_ICON + ICON_SIZE / 2.0, rect.center().y);
                 self.paint_icon(painter, icon_centre, time);
-                let label_galley = painter.layout_no_wrap(label.into_owned(), Typeface::bold(LABEL_SIZE), label_colour);
+                let label_galley = layout_panel_label(painter, &label, Typeface::bold(LABEL_SIZE), label_colour);
                 let label_top = rect.center().y - label_galley.size().y / 2.0;
                 let label_left = icon_centre.x + ICON_SIZE / 2.0 + ICON_GAP;
                 painter.galley(pos2(label_left, label_top), label_galley, label_colour);
@@ -232,14 +246,6 @@ impl Pill {
             Pill::InstallUpdate => Icon::Download.paint(painter, centre, ICON_SIZE, YELLOW),
         }
     }
-}
-
-/// A sound wave's opacity at `time`, `delay` seconds behind the first: from
-/// faint to full and back, softly.
-fn pulse(time: f64, delay: f32) -> f32 {
-    // Wraps every hour, so that the seconds stay precise as f32.
-    let time = (time % 3600.0) as f32 - delay;
-    0.25 + 0.75 * (0.5 - 0.5 * (TAU * time / PULSE).cos())
 }
 
 #[cfg(test)]

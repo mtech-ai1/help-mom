@@ -2,7 +2,7 @@ use unicode_bidi::{BidiClass, bidi_class};
 
 /// Whether `text` has a letter of a script written from right to left, such
 /// as Hebrew's, which egui alone would lay out in the wrong order.
-pub(crate) fn has_right_to_left_text(text: &str) -> bool {
+pub fn has_right_to_left_text(text: &str) -> bool {
     text.chars().any(|character| matches!(bidi_class(character), BidiClass::R | BidiClass::AL))
 }
 

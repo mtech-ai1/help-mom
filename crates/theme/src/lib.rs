@@ -14,6 +14,7 @@ mod visual_pieces;
 
 pub use app_icon::app_icon;
 pub use bidirectional_layout_job::bidirectional_layout_job;
+pub use has_right_to_left_text::has_right_to_left_text;
 pub use layout_direction::LayoutDirection;
 pub use palette::{
     GREEN, INK, OUTLINE, RAISED, RED, SECONDARY_TEXT, SURFACE, TEXT, YELLOW, YELLOW_HOVER, YELLOW_SELECTION,

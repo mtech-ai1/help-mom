@@ -1,7 +1,9 @@
 use cyrano_theme::SECONDARY_TEXT;
-use eframe::egui::{Align2, Painter, Rect, vec2};
+use eframe::egui::{Align2, Color32, Painter, Pos2, Rect, vec2};
 
 use cyrano_theme::Typeface;
+
+use crate::panel::panel_layout_job::layout_panel_label;
 
 /// Each line's turn, in seconds.
 const TURN: f32 = 3.0;
@@ -19,7 +21,7 @@ const RISE: f32 = 6.0;
 pub(crate) fn paint_rotating_line(painter: &Painter, rect: Rect, align: Align2, lines: &[&str], size: f32, time: f64) {
     let anchor = align.pos_in_rect(&rect);
     if let [line] = lines {
-        painter.text(anchor, align, *line, Typeface::regular(size), SECONDARY_TEXT);
+        paint_line(painter, anchor, align, line, size, SECONDARY_TEXT);
         return;
     }
     let cycle = TURN * lines.len() as f32;
@@ -38,12 +40,13 @@ pub(crate) fn paint_rotating_line(painter: &Painter, rect: Rect, align: Align2, 
         } else {
             continue;
         };
-        painter.text(
-            anchor + vec2(0.0, offset),
-            align,
-            *line,
-            Typeface::regular(size),
-            SECONDARY_TEXT.gamma_multiply(opacity),
-        );
+        paint_line(painter, anchor + vec2(0.0, offset), align, line, size, SECONDARY_TEXT.gamma_multiply(opacity));
     }
+}
+
+/// `line` on one line, placed at `anchor` by `align`.
+fn paint_line(painter: &Painter, anchor: Pos2, align: Align2, line: &str, size: f32, colour: Color32) {
+    let galley = layout_panel_label(painter, line, Typeface::regular(size), colour);
+    let rect = align.anchor_size(anchor, galley.size());
+    painter.galley(rect.min, galley, colour);
 }

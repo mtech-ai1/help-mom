@@ -1,5 +1,6 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
+use cyrano_theme::LayoutDirection;
 use eframe::egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2, vec2};
 
 use crate::panel::icon_outlines::{ANSWER_HANDSET, HANDSET_DOWN};
@@ -83,7 +84,14 @@ impl Icon {
     /// 24-unit box.
     fn paint_stroked(self, painter: &Painter, centre: Pos2, size: f32, stroke_width: f32, colour: Color32) {
         let scale = size / 24.0;
-        let point = |x: f32, y: f32| centre + (vec2(x, y) - Vec2::splat(12.0)) * scale;
+        // A right-to-left panel is mirrored once it is painted, its arrows
+        // with it: the check, which reads the same in every language, is
+        // drawn turned, so that it ends up as the canvas draws it.
+        let is_turned = matches!(self, Icon::Check) && LayoutDirection::of(painter.ctx()).is_right_to_left();
+        let point = |x: f32, y: f32| {
+            let x = if is_turned { 24.0 - x } else { x };
+            centre + (vec2(x, y) - Vec2::splat(12.0)) * scale
+        };
         let stroke = Stroke::new(stroke_width * scale, colour);
         let polyline = |points: &[(f32, f32)]| Shape::line(points.iter().map(|&(x, y)| point(x, y)).collect(), stroke);
         let arc = |cx: f32, cy: f32, radius: f32, from: f32, to: f32| {

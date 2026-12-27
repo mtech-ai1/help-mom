@@ -18,11 +18,11 @@ const ELLIPSIS: &str = "…";
 ///
 /// A text without a right-to-left letter is laid out by egui as ever. egui
 /// lays text out from left to right only, so for any other text this breaks
-/// the lines itself, gives egui each line as the pieces it is seen in, the
-/// right-to-left ones in the font of the right-to-left text, and starts the
-/// lines of a right-to-left paragraph so that they end at `wrap_width`: the
-/// galley keeps its origin at its top-left corner, and whoever paints it
-/// places it as a left-to-right one.
+/// the lines itself and gives egui each line as the pieces it is seen in, the
+/// right-to-left ones in the font of the right-to-left text. The lines of a
+/// right-to-left paragraph end together, at the end of the widest line: the
+/// galley is as wide as its widest line and keeps its origin at its top-left
+/// corner, as a left-to-right one, and whoever paints it places it.
 pub fn bidirectional_layout_job(
     context: &Context,
     text: &str,
@@ -47,28 +47,30 @@ pub fn bidirectional_layout_job(
     let is_elided = lines.len() > max_rows;
     lines.truncate(max_rows);
 
-    let mut layout_job = LayoutJob::default();
     let line_count = lines.len();
+    let mut laid_out_lines = Vec::with_capacity(line_count);
     for (line_index, (paragraph, line_range)) in lines.into_iter().enumerate() {
-        let is_last_line = line_index + 1 == line_count;
         let is_right_to_left = paragraph.level.is_rtl();
         let mut pieces = visual_pieces(&bidi_info, paragraph, line_range);
-        if is_elided && is_last_line {
+        if is_elided && line_index + 1 == line_count {
             // After the line's last word, which a right-to-left line shows
             // on its left.
             let ellipsis_index = if is_right_to_left { 0 } else { pieces.len() };
             pieces.insert(ellipsis_index, VisualPiece { text: ELLIPSIS.to_string(), is_right_to_left: false });
         }
-        let mut leading_space = if is_right_to_left && wrap_width.is_finite() {
-            (wrap_width - width_of(context, &pieces, &text_format)).max(0.0)
-        } else {
-            0.0
-        };
+        let width = width_of(context, &pieces, &text_format);
+        laid_out_lines.push((pieces, is_right_to_left, width));
+    }
+    let widest_line_width = laid_out_lines.iter().map(|(_, _, width)| *width).fold(0.0, f32::max);
+
+    let mut layout_job = LayoutJob::default();
+    for (line_index, (pieces, is_right_to_left, width)) in laid_out_lines.into_iter().enumerate() {
+        let mut leading_space = if is_right_to_left { widest_line_width - width } else { 0.0 };
         for piece in &pieces {
             layout_job.append(&piece.text, leading_space, format_of(piece, &text_format));
             leading_space = 0.0;
         }
-        if !is_last_line {
+        if line_index + 1 < line_count {
             layout_job.append("\n", 0.0, text_format.clone());
         }
     }

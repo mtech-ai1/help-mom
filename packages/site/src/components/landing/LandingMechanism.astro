@@ -1,0 +1,49 @@
+---
+// How it works, in three numbered steps, the first with the shortcut key in a
+// keycap, and under them the promise: it points, and never clicks for them.
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  mechanism: CollectionEntry<"landingPages">["data"]["mechanism"];
+  shortcutKey: string;
+}
+
+const { mechanism, shortcutKey } = Astro.props;
+---
+
+<section class="landing-section" aria-labelledby="landing-mechanism-heading">
+  <div class="container landing-narrow">
+    <h2 id="landing-mechanism-heading">{mechanism.heading}</h2>
+    <ol class="landing-steps">
+      {mechanism.steps.map((step, stepIndex) => (
+        <li>
+          <span class="landing-step-number" aria-hidden="true">
+            {stepIndex + 1}
+          </span>
+          <div>
+            <h3>
+              {step.title}
+              {stepIndex === 0 && (
+                <span class="keycap landing-keycap left-to-right">
+                  {shortcutKey}
+                </span>
+              )}
+            </h3>
+            <p>{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="landing-promise">
+      {/* A shield with a tick: the computer stays in their hands. */}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l7 3v5.5c0 4.4-2.9 8-7 9.5-4.1-1.5-7-5.1-7-9.5V6z"></path>
+        <path d="M9 12l2.2 2.2L15.5 10"></path>
+      </svg>
+      <div>
+        <h3>{mechanism.promise.title}</h3>
+        <p>{mechanism.promise.text}</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -3,6 +3,7 @@
 // them.
 import commit from "../commit.ts";
 import defaultLanguage from "../languages/defaultLanguage.ts";
+import languageDirection from "../languages/languageDirection.ts";
 import languages from "../languages/languages.ts";
 import pagePath from "../languages/pagePath.ts";
 import translations from "../translations.ts";
@@ -22,6 +23,7 @@ import translations from "../translations.ts";
     <meta name="theme-color" content="#14161a" />
     <link rel="stylesheet" href="/assets/site.css" />
     <link rel="stylesheet" href="/assets/not-found.css" />
+    <link rel="stylesheet" href="/assets/hebrew.css" />
   </head>
   <body>
     <main class="not-found">
@@ -31,7 +33,7 @@ import translations from "../translations.ts";
           const translation = translations[language];
           const Heading = language === defaultLanguage ? "h1" : "h2";
           return (
-            <section lang={language}>
+            <section lang={language} dir={languageDirection(language)}>
               <Heading>{translation.notFoundTitle}</Heading>
               <p>{translation.notFoundText}</p>
               <p>

@@ -1,0 +1,31 @@
+---
+// The proof, by demonstration: the home page's own scene, the parents, their
+// question and the four demos on the drawn computer, under the page's words.
+// The scene is the hero's, so its wrapper bears the hero's class, which the
+// stylesheets that write the question out key on; `landing.css` undoes the
+// hero's layout around it.
+import type { CollectionEntry } from "astro:content";
+import type Language from "../../languages/Language.ts";
+import HeroScene from "../home/HeroScene.astro";
+
+interface Props {
+  demo: CollectionEntry<"landingPages">["data"]["demo"];
+  /** The home page's content, whose demos the scene plays. */
+  home: CollectionEntry<"home">["data"];
+  language: Language;
+}
+
+const { demo, home, language } = Astro.props;
+---
+
+<section class="landing-section" aria-labelledby="landing-demo-heading">
+  <div class="container landing-narrow">
+    <h2 id="landing-demo-heading">{demo.heading}</h2>
+    <p>{demo.text}</p>
+  </div>
+  <div class="container">
+    <div class="hero landing-demo-scene">
+      <HeroScene content={home} language={language} />
+    </div>
+  </div>
+</section>

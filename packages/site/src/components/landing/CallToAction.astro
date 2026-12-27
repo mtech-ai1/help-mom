@@ -1,0 +1,42 @@
+---
+// A landing page's one call to action, which its sections repeat: the button
+// that opens WhatsApp with the page's message already written, the line under
+// it, and the ways around WhatsApp, an email and, where the page offers it, a
+// phone call. Every label and the contact details come from the content.
+import type { CollectionEntry } from "astro:content";
+import emailUrl from "../../offer/emailUrl.ts";
+import type Offer from "../../offer/Offer.ts";
+import whatsAppUrl from "../../offer/whatsAppUrl.ts";
+
+interface Props {
+  /** The page's call to action, the offer's placeholders already filled. */
+  callToAction: CollectionEntry<"landingPages">["data"]["callToAction"];
+  offer: Offer;
+}
+
+const { callToAction, offer } = Astro.props;
+---
+
+<div class="landing-call-to-action">
+  <a
+    class="button landing-call-to-action-button"
+    href={whatsAppUrl(offer.whatsAppNumber, callToAction.whatsAppMessage)}
+    target="_blank"
+    rel="noopener"
+  >
+    {/* A speech bubble: the message the button starts. */}
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"></path>
+    </svg>
+    {callToAction.label}
+  </a>
+  <p class="landing-call-to-action-note">{callToAction.note}</p>
+  <p class="landing-call-to-action-fallbacks">
+    <a href={emailUrl(offer.email, callToAction.emailSubject)}>
+      {callToAction.emailLabel}
+    </a>
+    {callToAction.phoneLabel !== undefined && (
+      <a href={`tel:+${offer.whatsAppNumber}`}>{callToAction.phoneLabel}</a>
+    )}
+  </p>
+</div>

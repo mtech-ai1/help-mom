@@ -123,8 +123,8 @@
    lies over the cell's own, so that the button widens the model's column by
    its icon and the gap before it only. */
 .benchmarks-copy-id-icon {
-  margin-left: 0.3em;
-  margin-right: -0.3em;
+  margin-inline-start: 0.3em;
+  margin-inline-end: -0.3em;
   padding: 0.3em;
   border-radius: 0.4em;
   color: var(--secondary-text);
@@ -259,7 +259,7 @@
 .benchmarks-table-box td {
   padding: 0.6rem 0.55rem;
   border-bottom: 1px solid var(--border);
-  text-align: left;
+  text-align: start;
   vertical-align: middle;
 }
 
@@ -340,8 +340,21 @@
    the rest of the width to the model's name. */
 .benchmarks-table-box .benchmarks-number {
   width: 1%;
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
+}
+
+/* On a right-to-left page a figure with its unit stays as it is written,
+   the number before the unit: each takes the direction of its own first
+   letter, and keeps to the end of its column, the left there. */
+[dir="rtl"] .benchmarks-table-box .benchmarks-number {
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+
+[dir="rtl"] .benchmarks-best-model-figures dd {
+  unicode-bidi: plaintext;
+  text-align: right;
 }
 
 /* Where a table scrolls sideways, on a phone, the model's name stays at its
@@ -356,12 +369,12 @@
 
 .benchmarks-summary tr > :nth-child(2),
 .benchmarks-evals tr > :first-child {
-  left: 0;
+  inset-inline-start: 0;
   background: var(--surface);
 }
 
 .benchmarks-table-box .benchmarks-overall {
-  right: 0;
+  inset-inline-end: 0;
 }
 
 /* A model's name keeps to one line, with its provider's logo. */
@@ -383,11 +396,11 @@
 /* The row lines run inside the rectangle, under its sides, as shadows
    within its cells. */
 .benchmarks-table-box .benchmarks-overall {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  border-right: 2px solid var(--yellow);
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 0.5rem;
+  border-inline-end: 2px solid var(--yellow);
   border-bottom: 0;
-  border-left: 2px solid var(--yellow);
+  border-inline-start: 2px solid var(--yellow);
   background: var(--surface);
   box-shadow: inset 0 -1px 0 var(--border);
 }
@@ -403,7 +416,7 @@
 /* The column before it keeps as clear of the rectangle as the box's edge
    after it. */
 .benchmarks-table-box .benchmarks-cost {
-  padding-right: 0.7rem;
+  padding-inline-end: 0.7rem;
 }
 
 .benchmarks-table-box thead .benchmarks-overall {
@@ -420,13 +433,22 @@
   font-weight: 700;
 }
 
+/* A model's name, in Latin letters and numbers, reads left to right on every
+   page: a short one that starts with its number, as "6.2 Sol" does, would
+   otherwise turn round on a right-to-left one. */
+.benchmarks-model,
+.benchmarks-model-short {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* The model's provider: its logo before the model's name, a mask in the
    colour of the text. */
 .benchmarks-provider {
   display: inline-block;
   width: 1em;
   height: 1em;
-  margin-right: 0.5em;
+  margin-inline-end: 0.5em;
   background: var(--secondary-text);
   mask: var(--provider-logo) center / contain no-repeat;
   vertical-align: -0.15em;
@@ -587,7 +609,7 @@
   font: inherit;
   font-size: 0.8rem;
   line-height: 1.4;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -606,6 +628,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A request is in its case's language, and keeps that language's direction:
+   on a right-to-left page it still stands at the row's start, the right. */
+[dir="rtl"] .benchmarks-tree-request {
+  text-align: right;
 }
 
 .benchmarks-tree-passed {
@@ -710,7 +738,7 @@
 .benchmarks-screen-missed {
   position: absolute;
   top: -0.3rem;
-  right: -0.3rem;
+  inset-inline-end: -0.3rem;
   width: 0.85rem;
   height: 0.85rem;
   display: flex;
@@ -819,7 +847,7 @@ img.benchmarks-scene-image {
   background: transparent;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -946,7 +974,7 @@ img.benchmarks-scene-image {
   }
 
   .benchmarks-table-box .benchmarks-cost {
-    padding-right: 0.55rem;
+    padding-inline-end: 0.55rem;
   }
 }
 
@@ -1016,7 +1044,7 @@ img.benchmarks-scene-image {
   /* Room beside the summary's overall column, so that its rectangle stays
      off the screen's edge. */
   .benchmarks-table-box:has(.benchmarks-summary) {
-    padding-right: 0.4rem;
+    padding-inline-end: 0.4rem;
   }
 
   /* The model's column as narrow as its short names; the figures share the
@@ -1055,11 +1083,11 @@ img.benchmarks-scene-image {
 
   .benchmarks-summary tr > :nth-child(2),
   .benchmarks-evals tr > :first-child {
-    padding-left: 0.45rem;
+    padding-inline-start: 0.45rem;
   }
 
   .benchmarks-table-box tr > :last-child {
-    padding-right: 0.6rem;
+    padding-inline-end: 0.6rem;
   }
 
   .benchmarks-table-box tr > .benchmarks-overall {
@@ -1067,18 +1095,18 @@ img.benchmarks-scene-image {
   }
 
   .benchmarks-table-box .benchmarks-cost {
-    padding-right: 0.4rem;
+    padding-inline-end: 0.4rem;
   }
 
   .benchmarks-provider {
-    margin-right: 0.3em;
+    margin-inline-end: 0.3em;
   }
 
   /* The copy button keeps close to the short name, so that the summary
      still fits the width whole; nothing else to tap lies near it. */
   .benchmarks-copy-id-icon {
-    margin-left: 0.1em;
-    margin-right: -0.1em;
+    margin-inline-start: 0.1em;
+    margin-inline-end: -0.1em;
     padding: 0.1em;
   }
 
@@ -1102,4 +1130,15 @@ img.benchmarks-scene-image {
     width: 5.2rem;
     min-width: 5.2rem;
   }
+}
+
+/* Hebrew has no capitals: tracked out as the other languages' capitals are,
+   its small labels' letters would drift apart. */
+:lang(he)
+  :is(
+    .benchmarks-best-model-figures dt,
+    .benchmarks-table-box thead th,
+    .benchmarks-tree-eval h3
+  ) {
+  letter-spacing: 0;
 }

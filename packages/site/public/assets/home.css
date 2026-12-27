@@ -87,7 +87,7 @@
 .brush-stroke {
   position: absolute;
   z-index: -1;
-  left: -2%;
+  inset-inline-start: -2%;
   bottom: -0.06em;
   width: 106%;
   height: 0.24em;
@@ -288,6 +288,13 @@
     center / contain no-repeat;
 }
 
+/* From right to left the features follow one another leftwards: their arrows
+   point that way, and so does Cyrano's nose. */
+[dir="rtl"] .hero-features li:not(:last-child)::after,
+[dir="rtl"] .hero-feature-nose {
+  scale: -1 1;
+}
+
 .hero-feature-label {
   white-space: pre-line;
 }
@@ -483,20 +490,28 @@
     var(--two-rows-width),
     min(var(--one-row-width), (var(--one-row-width) - 570.99px) * 1000000)
   );
-  margin-left: auto;
+  margin-inline-start: auto;
   container: hero-scene / inline-size;
 }
 
 .hero-parents {
   position: absolute;
   top: -2.6cqw;
-  right: var(--disc-right);
+  inset-inline-end: var(--disc-right);
   width: 49.5cqw;
   height: auto;
   /* The disc sits lower than the picture's centre, to cut less of the
      yellow above the parents' heads and more of it under them. Its edge is
      4% of the picture's width inside the picture's. */
   clip-path: circle(46% at 50% 54%);
+}
+
+/* From right to left the scene is mirrored: the disc runs past the window's
+   left edge, and the picture is flipped, so that the man still sits beside
+   his question. The demo's computer is not: `Demo.astro` keeps it left to
+   right. */
+[dir="rtl"] .hero-parents {
+  scale: -1 1;
 }
 
 /* The bubble's bottom stays where its two lines end, so that a longer
@@ -509,7 +524,7 @@
   white-space: pre-line;
   top: 21cqw;
   translate: 0 -100%;
-  right: calc(var(--disc-right) + 50.9cqw);
+  inset-inline-end: calc(var(--disc-right) + 50.9cqw);
   max-width: max(50cqw, 210px);
   margin: 0;
   padding: 2.55cqw 3.1cqw;
@@ -525,12 +540,16 @@
 .hero-bubble::after {
   content: "";
   position: absolute;
-  right: -2.25cqw;
+  inset-inline-end: -2.25cqw;
   bottom: 0.85cqw;
   width: 4.8cqw;
   height: 4.25cqw;
   background: inherit;
   clip-path: polygon(0 0, 100% 100%, 0 80%);
+}
+
+[dir="rtl"] .hero-bubble::after {
+  clip-path: polygon(100% 0, 0 100%, 100% 80%);
 }
 
 .hero-scene .demo {
@@ -551,7 +570,7 @@
   }
 
   .hero-bubble::after {
-    right: -3.2cqw;
+    inset-inline-end: -3.2cqw;
     bottom: 1.45cqw;
     width: 6.4cqw;
     height: 5.8cqw;
@@ -752,7 +771,7 @@
 
   .hero-bubble {
     top: calc(var(--parents-width) * 0.509);
-    right: calc(var(--disc-right) + var(--parents-width) * 1.028);
+    inset-inline-end: calc(var(--disc-right) + var(--parents-width) * 1.028);
     margin-top: -6cqw;
   }
 

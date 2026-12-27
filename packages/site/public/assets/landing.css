@@ -1,0 +1,520 @@
+/*
+ * The landing pages, which sell the offer to one audience each, in the site's
+ * own look: the ink ground, the yellow, cards on the surface colour. They are
+ * text to read, some of it by elderly people, so, as the home page's sections
+ * do, they keep their type at 20 pixels or more while `home.css` scales the
+ * rem with the window, and every length here is in em. The parents' page is
+ * larger still, in white rather than grey, with more room between its
+ * sections. Written in logical properties: the pages are right to left.
+ */
+
+.landing {
+  --landing-measure: 38em;
+  font-size: max(1rem, 20px);
+  line-height: 1.6;
+}
+
+.landing-for-parents {
+  --secondary-text: var(--text);
+  font-size: max(1.15rem, 24px);
+}
+
+@media (width < 40rem) {
+  .landing-for-parents {
+    font-size: max(1.1rem, 21px);
+  }
+}
+
+.landing-narrow {
+  max-width: calc(var(--landing-measure) + 2 * var(--page-padding));
+}
+
+.landing h1 {
+  margin: 0 0 0.5em;
+  font-size: clamp(1.9em, 5.4vw, 2.9em);
+  line-height: 1.15;
+}
+
+.landing h2 {
+  margin: 0 0 0.6em;
+  font-size: clamp(1.5em, 4vw, 2em);
+  line-height: 1.2;
+}
+
+.landing h3 {
+  margin: 0 0 0.2em;
+  font-size: 1.1em;
+  line-height: 1.3;
+}
+
+.landing p {
+  margin: 0 0 1em;
+  color: var(--secondary-text);
+}
+
+.landing-hero {
+  padding-block: 2.4em 3em;
+}
+
+.landing-section {
+  padding-block: 2.6em;
+}
+
+.landing-for-parents .landing-section {
+  padding-block: 3em;
+}
+
+.landing-section:has(.landing-demo-scene) {
+  overflow-x: clip;
+}
+
+/* Whom the page is for, over its headline: a small yellow line. */
+.landing .landing-eyebrow {
+  margin: 0 0 0.8em;
+  color: var(--yellow);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.landing .landing-lead {
+  font-size: 1.15em;
+  line-height: 1.5;
+}
+
+/* The call to action: the button, the line under it, and the other ways to
+   write or call, as links. The button is as wide as its label on a wide
+   window, and as the page on a phone. */
+.landing-call-to-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin-top: 1.6em;
+}
+
+.landing-call-to-action-button {
+  gap: 0.5em;
+  min-height: max(3.2em, 56px);
+  padding-inline: 1.6em;
+  font-size: 1.15em;
+  text-align: center;
+}
+
+.landing-call-to-action-button svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.landing .landing-call-to-action-note,
+.landing .landing-call-to-action-fallbacks {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.landing-call-to-action-fallbacks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.4em;
+}
+
+/* A link is at least as tall as a finger needs. */
+.landing-call-to-action-fallbacks a,
+.landing-privacy-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+}
+
+@media (width < 40rem) {
+  .landing-call-to-action {
+    align-items: stretch;
+  }
+}
+
+/* The pain: each moment in a card with a yellow line at its start. */
+.landing-pain-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  margin: 0 0 1.4em;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-pain-points li {
+  padding: 0.8em 1.1em;
+  border-inline-start: 4px solid var(--yellow);
+  border-start-end-radius: 0.8em;
+  border-end-end-radius: 0.8em;
+  background: var(--surface);
+}
+
+.landing .landing-pain-closing {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* How it works: three numbered steps, one under the other. */
+.landing-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+  margin: 0 0 1.8em;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-steps li,
+.landing-offer-items li,
+.landing-promise {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9em;
+}
+
+.landing-steps p,
+.landing-offer-items p,
+.landing-promise p {
+  margin: 0;
+}
+
+.landing-step-number {
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The shortcut key, drawn as the home page draws it, after the step's
+   title. */
+.landing-keycap {
+  --keycap-width: 3em;
+  display: inline-flex;
+  height: 1.9em;
+  /* On both sides: the key's own direction is left to right, whatever the
+     line's. */
+  margin-inline: 0.6em;
+  border-radius: 0.45em;
+  box-shadow:
+    inset 0 2px 1px var(--keycap-highlight),
+    inset 0 -3px 2px var(--keycap-shade),
+    0 4px 0 var(--keycap-edge);
+  font-size: 0.8em;
+  vertical-align: 0.1em;
+}
+
+/* The promise that it never clicks for them, outlined in the yellow. */
+.landing-promise {
+  padding: 1.1em 1.2em;
+  border: 2px solid var(--yellow);
+  border-radius: 1em;
+}
+
+.landing-promise svg {
+  flex: none;
+  width: 2em;
+  height: 2em;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The demos: the hero's scene, in the middle of the page, with none of the
+   hero's layout around it. The heights that the hero's script measures for
+   the scene are nil here, so that the scene takes its full width. */
+.landing .landing-demo-scene {
+  --hero-text-height: 0px;
+  --demo-switch-height: 0px;
+  min-height: 0;
+  display: block;
+  /* The parents' disc runs past the scene, as in the hero, up to the
+     window's edge, where the section cuts it. */
+  overflow: visible;
+  margin-top: 1em;
+  padding: 0;
+  /* The hero's own type, which the scene's lengths count on. */
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.landing .landing-demo-scene .hero-scene {
+  flex: none;
+  width: min(100%, 40rem, 92svh);
+  max-width: none;
+  margin: 0 auto;
+}
+
+.landing .landing-demo-scene p {
+  color: var(--ink);
+}
+
+.landing .landing-demo-scene .demo-screen p {
+  color: inherit;
+}
+
+@media (width < 40rem) {
+  .landing .landing-demo-scene .hero-scene {
+    margin-top: 1.2rem;
+  }
+}
+
+/* The offer: what is included, each with a tick, over the price's box. */
+.landing-offer-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  margin: 0 0 2em;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-tick {
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.landing-tick svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The price, on the yellow, as the home page's call to action is, with an
+   ink button and an ink focus ring. */
+.landing-price-box,
+.landing-windows-box {
+  --focus-ring: var(--ink);
+  --focus-halo: var(--yellow);
+  padding: 1.6em clamp(1.1em, 5vw, 2em);
+  border-radius: 1.4em;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.landing .landing-price-box p,
+.landing .landing-windows-box p,
+.landing .landing-windows-box h2 {
+  color: var(--ink);
+}
+
+.landing .landing-price-label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.landing .landing-price {
+  margin: 0 0 0.2em;
+  font-size: 2.8em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.landing .landing-price-note {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.landing-price-box .landing-call-to-action-button {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.landing-price-box .landing-call-to-action-button:hover {
+  border-color: var(--surface);
+  background: var(--surface);
+}
+
+.landing-price-box .landing-call-to-action-fallbacks a {
+  color: var(--ink);
+}
+
+/* The guarantee and the reason for the queue: two cards, side by side where
+   there is room. */
+.landing-assurances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  gap: 1em;
+}
+
+.landing-card {
+  padding: 1.4em 1.3em;
+  border-radius: 1.2em;
+  background: var(--surface);
+}
+
+.landing-card .icon-points-icon {
+  margin-bottom: 0.8em;
+  background: var(--ink);
+}
+
+.landing .landing-card h2 {
+  font-size: 1.3em;
+}
+
+.landing .landing-card p {
+  margin: 0;
+}
+
+/* The questions: each a row that opens on its answer, between thin rules, as
+   the privacy policy's are. */
+.landing-questions {
+  border-top: 1px solid var(--border);
+}
+
+.landing-question {
+  border-bottom: 1px solid var(--border);
+}
+
+.landing-question summary {
+  -webkit-user-select: none;
+  user-select: none;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.8em 0.2em;
+  border-radius: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.landing-question summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing-question summary::after {
+  content: "";
+  flex: none;
+  width: 0.7em;
+  height: 0.42em;
+  background: var(--yellow);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.landing-question[open] summary::after {
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+}
+
+.landing .landing-question h3 {
+  margin: 0;
+  font-size: 1em;
+}
+
+.landing .landing-question p {
+  margin: 0;
+  padding: 0 0.2em 1em;
+}
+
+.landing .landing-privacy-link {
+  margin: 0.8em 0 0;
+  font-size: 0.9em;
+}
+
+/* The Windows waiting list, on the yellow: the home page's form, under the
+   page's own words. The home page's section gives the form its colours; its
+   padding and its type are undone. */
+.landing .landing-windows-box.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding-block: 1.6em;
+  font-size: 1em;
+}
+
+.landing .landing-windows-box h2 {
+  margin: 0 0 0.3em;
+  font-size: 1.5em;
+}
+
+.landing .landing-windows-box p {
+  margin: 0;
+}
+
+/* The form's own heading repeats the box's: assistive technology keeps it,
+   as the form's name. */
+.landing-windows-box .windows-waiting-list-large .windows-waiting-list-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.landing-windows-box .windows-waiting-list-joined p,
+.landing-windows-box .windows-waiting-list-joined-detail {
+  color: var(--secondary-text);
+}
+
+.landing-closing {
+  padding-bottom: 4em;
+}
+
+/* The legal notices, over the footer's bar: small, but no smaller than reads
+   easily, and in the grey that still stands well out of the ink. */
+.legal-footer {
+  max-width: 46rem;
+  margin-bottom: 1.6rem;
+  color: var(--secondary-text);
+  font-size: max(0.8rem, 16px);
+  line-height: 1.55;
+}
+
+.legal-footer h2 {
+  margin: 0 0 0.8em;
+  color: var(--text);
+  font-size: 1.15em;
+}
+
+.legal-footer dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  margin: 0;
+}
+
+.legal-footer dt {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.legal-footer dd {
+  margin: 0;
+}
+
+/* Room under the footer for the sales assistant's button, which floats over
+   the page's corner, so that it never covers the footer's links. */
+.site-footer:has(.legal-footer) {
+  padding-bottom: 5.5rem;
+}
+
+.site-footer:has(.legal-footer) .site-footer-bar {
+  border-radius: 1rem;
+}

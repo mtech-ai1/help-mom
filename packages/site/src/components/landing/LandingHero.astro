@@ -1,0 +1,24 @@
+---
+// The top of a landing page: whom it is for, the outcome they want as its
+// headline, what the product is in a sentence, and the call to action.
+import type { CollectionEntry } from "astro:content";
+import type Offer from "../../offer/Offer.ts";
+import CallToAction from "./CallToAction.astro";
+
+interface Props {
+  hero: CollectionEntry<"landingPages">["data"]["hero"];
+  callToAction: CollectionEntry<"landingPages">["data"]["callToAction"];
+  offer: Offer;
+}
+
+const { hero, callToAction, offer } = Astro.props;
+---
+
+<section class="landing-hero" aria-labelledby="landing-heading">
+  <div class="container landing-narrow">
+    <p class="landing-eyebrow">{hero.eyebrow}</p>
+    <h1 id="landing-heading">{hero.heading}</h1>
+    <p class="landing-lead">{hero.lead}</p>
+    <CallToAction callToAction={callToAction} offer={offer} />
+  </div>
+</section>

@@ -1,0 +1,32 @@
+/*
+ * The Hebrew face, which only the pages with Hebrew text load. Atkinson
+ * Hyperlegible has no Hebrew letters: Heebo draws them, and the shekel sign,
+ * while the Latin letters, the digits and the punctuation stay Atkinson's, as
+ * on every other page. The range keeps the browser from fetching the file
+ * for anything else. Heebo is under the SIL Open Font License, in
+ * `fonts/heebo/OFL.txt`; one variable file holds every weight.
+ */
+
+@font-face {
+  font-family: "Heebo";
+  src: url("/assets/fonts/heebo/Heebo-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
+}
+
+/* The elements that say they are Hebrew, and the body of a Hebrew page: a
+   part with a face of its own, such as the demo's screen, keeps it. */
+[lang="he"],
+body:lang(he) {
+  font-family:
+    "Atkinson Hyperlegible", "Heebo", "Segoe UI", "Arial Hebrew",
+    "Noto Sans Hebrew", Arial, sans-serif;
+}
+
+/* Hebrew on a screen quotes with the straight double mark on both sides; the
+   curled ones of the other languages would curl the wrong way. */
+q:lang(he) {
+  quotes: "\22" "\22";
+}

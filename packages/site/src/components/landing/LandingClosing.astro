@@ -1,0 +1,26 @@
+---
+// The last section of a landing page: the outcome once more, and the call to
+// action.
+import type { CollectionEntry } from "astro:content";
+import type Offer from "../../offer/Offer.ts";
+import CallToAction from "./CallToAction.astro";
+
+interface Props {
+  closing: CollectionEntry<"landingPages">["data"]["closing"];
+  callToAction: CollectionEntry<"landingPages">["data"]["callToAction"];
+  offer: Offer;
+}
+
+const { closing, callToAction, offer } = Astro.props;
+---
+
+<section
+  class="landing-section landing-closing"
+  aria-labelledby="landing-closing-heading"
+>
+  <div class="container landing-narrow">
+    <h2 id="landing-closing-heading">{closing.heading}</h2>
+    <p>{closing.text}</p>
+    <CallToAction callToAction={callToAction} offer={offer} />
+  </div>
+</section>

@@ -9,14 +9,16 @@ interface Props {
   language: Language;
   /** The line's own classes, besides the ones it always has. */
   class?: string;
+  /** The brand's name, where a page reads it from its content. */
+  brandName?: string;
 }
 
-const { language, class: lineClass } = Astro.props;
+const { language, class: lineClass, brandName = "Cyrano" } = Astro.props;
 ---
 
 <p class:list={["brand-credit", lineClass]}>
   <span class="brand-credit-logo" aria-hidden="true"></span>
-  <span>Cyrano</span>
+  <span>{brandName}</span>
   <span class="brand-credit-maker">
     {translations[language].creditCaption}
     <a class="floor-0-logo" href="https://floor0.dev">

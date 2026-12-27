@@ -1,0 +1,34 @@
+id,area,task,status,owner,priority,depends_on,notes
+P01,Desktop app,Add Hebrew as a language of the desktop app (texts and speech codes and locale detection),done,Claude,P0,,"Plural imperative throughout, so no gendered forms; he and iw locales"
+P02,Desktop app,Lay out right-to-left text in egui (fonts and line breaking and bidi order),done,Claude,P0,,"Alef font; crates/theme/src/bidirectional_layout_job.rs"
+P03,Desktop app,Mirror the panel in Hebrew (badge and pills and arrows and click areas),done,Claude,P0,P02,"Rendered and inspected in the placement gallery, hebrew-* cases"
+P04,Desktop app,Settings window and setup wizard in Hebrew from right to left,in progress,Claude,P0,P02,See the session report for what remains
+P05,Desktop app,Check the Hebrew of macOS and GNOME labels on real systems,todo,Aviad,P1,P01,"Login Items and Screen & System Audio Recording were not verified on a Hebrew Mac"
+P06,Desktop app,Record Hebrew clips for the transcription evals,todo,Aviad,P1,P01,"Needs GEMINI_API_KEY and costs money: add three or more Hebrew texts to crates/transcription-evals/clips/clips.json and run mise run transcription-evals:clips. Until then one test of cyrano-transcription-evals fails"
+P07,Desktop app,Add Hebrew cases and screenshots to the guidance evals and run them,todo,Aviad,P1,P01,"Costs money; tells how well each model guides in Hebrew before you sell it"
+P08,Desktop app,Try Hebrew speech recognition and speech synthesis with real keys (OpenAI and Gemini),todo,Aviad,P0,P01,"Not testable in the build sandbox: no keys and no audio device"
+P09,Desktop app,Build and run the app on a Mac and on Ubuntu in Hebrew end to end,todo,Aviad,P0,P03;P04,"The entrypoint crate could not be compiled in the sandbox (clang 21 unavailable); CI will tell"
+P10,Desktop app,Hebrew text fields: cursor and selection inside a field that holds Hebrew,todo,Claude,P2,P04,egui has no bidi text editing
+P11,Desktop app,Windows build,blocked,Upstream,P0,,"Most Israeli parents use Windows. Upstream says coming soon. Selling before it exists limits you to Mac and Linux households"
+S01,Support app,Hebrew texts and right-to-left pages in the helper's browser app,done,Claude,P0,,
+S02,Support app,Try a real remote support session in Hebrew between two machines,todo,Aviad,P0,S01;P09,WebRTC peers cannot connect in the sandbox so 12 existing tests could not run there
+W01,Site,Hebrew language and right-to-left layout for the existing pages,in progress,Claude,P0,,
+W02,Site,Landing page for adult children (buyer),in progress,Claude,P0,W01,
+W03,Site,Landing page for parents (user),in progress,Claude,P0,W01,
+W04,Site,Local sales assistant on the Hebrew pages (no backend),in progress,Claude,P0,W01,
+W05,Site,Record Hebrew voices for the site's demos,todo,Aviad,P1,W01,Costs money and needs API keys
+W06,Site,Confirm every TO CONFIRM field: price and guarantee and slots and business details and WhatsApp number and email,todo,Aviad,P0,W02;W03,Placeholders must not go live
+W07,Site,Replace the sales assistant's matcher with an LLM endpoint,todo,Aviad,P2,W04,"Needs a small backend and a key; the seam is one function"
+W08,Site,Deploy the site on your own domain and hosting,todo,Aviad,P0,B01,The repository's infrastructure deploys to the upstream project's AWS account and domain
+B01,Business,Choose your own product name and logo and mascot,todo,Aviad,P0,,"The licence gives no right to the name Cyrano or its logo or mascot: a modified version you distribute must have its own. Blocks any public launch"
+B02,Business,Rename the product in code and assets and site once the name is chosen,todo,Claude,P0,B01,"Crate names, bundle IDs, update feeds, signing identities"
+B03,Business,Publish your fork's source and keep it public,todo,Aviad,P0,,AGPL-3.0: whoever receives or uses your version over a network must be able to get its source
+B04,Business,Decide how customers get AI access: their own key or your key or your own server,todo,Aviad,P0,,"The hosted server is not in the repository. With your key you carry the cost per use and need metering and billing"
+B05,Business,Code signing and notarization and an update feed of your own (Apple Developer ID),todo,Aviad,P0,B01,Updates today come from the upstream project's feed
+B06,Business,Run a paid pilot with five to ten families you install personally,todo,Aviad,P0,P09;B04,Cheapest test of whether people pay before you invest in Windows
+B07,Business,Set up payments and invoices (for example Grow or Morning) and the business entity,todo,Aviad,P1,B06,
+L01,Legal,Privacy policy for Israel (Privacy Protection Law with Amendment 13) reviewed by a lawyer,todo,Aviad,P0,W01,"Screenshots and voice go to an AI provider abroad; elderly users; state it plainly"
+L02,Legal,Accessibility statement and audit of the site (Israeli Standard 5568),todo,Aviad,P1,W01,Required of businesses serving the public
+L03,Legal,Terms of sale and cancellation policy under the Consumer Protection Law,todo,Aviad,P0,W06,Distance selling: cancellation rights and extended rights for senior citizens
+L04,Legal,Consent wording for contacting leads (Spam Law),todo,Aviad,P1,W02,
+L05,Legal,Database registration and data security duties check,todo,Aviad,P2,L01,Depends on what you store about customers

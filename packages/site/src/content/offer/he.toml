@@ -1,0 +1,84 @@
+# The offer that the Hebrew landing pages and the sales assistant sell: every
+# commercial term and contact detail, here and nowhere else.
+#
+# TO CONFIRM: every value in this file is a proposal or a placeholder. Nothing
+# here has been agreed, registered or checked by a lawyer. Do not publish the
+# landing pages before each one is confirmed.
+
+# TO CONFIRM: "Cyrano", its logo and its mascot belong to the upstream project.
+# The fork must get a name of its own: change it here, and the landing pages,
+# their header and the sales assistant follow. The logo and the mascot are
+# images, in public/assets/, still to replace.
+brandName = "Cyrano"
+
+# TO CONFIRM: the registered name of the business that sells and installs.
+businessName = "[שם העסק]"
+
+# TO CONFIRM: the kind of registration and its number (עוסק מורשה / ח.פ.).
+businessRegistration = "עוסק מורשה 000000000"
+
+# TO CONFIRM: the business's address, which the Consumer Protection Law has a
+# seller at a distance state.
+businessAddress = "[כתובת העסק]"
+
+# TO CONFIRM: a placeholder, not a real number. International form, digits only.
+whatsAppNumber = "972500000000"
+
+# TO CONFIRM: a placeholder, the same number as people in Israel write it.
+phoneNumber = "050-000-0000"
+
+# TO CONFIRM: a placeholder address.
+email = "hello@example.com"
+
+# TO CONFIRM: proposed one-time price of the personal installation and setup,
+# in shekels, VAT included. What the AI provider charges for use is apart from
+# it, and the landing pages' FAQ says so.
+priceShekels = 390
+
+# TO CONFIRM: proposed length of the money-back guarantee, in days. The
+# Consumer Protection Law gives 14 days to cancel a sale at a distance (four
+# months to a buyer aged 65 or more, with a disability, or a new immigrant,
+# where the sale included a conversation with them): the guarantee must not be
+# shorter than what the law gives.
+guaranteeDays = 30
+
+# TO CONFIRM: proposed number of installations a week. The pages say it is
+# limited because each installation is done personally; state only the number
+# the business really takes on.
+weeklyInstallationSlots = 8
+
+# The desktop app's default shortcut.
+shortcutKey = "F12"
+
+[legal]
+heading = "מידע משפטי"
+
+# TO CONFIRM: the details a business must state, once it is registered.
+[legal.businessDetails]
+title = "פרטי העסק"
+text = "{business}, {businessRegistration}. כתובת: {businessAddress}. טלפון: {phone}. דוא\"ל: {email}."
+
+# TO CONFIRM: a draft, not an accessibility statement. The Equal Rights for
+# Persons with Disabilities (Service Accessibility Adjustments) Regulations,
+# 5773-2013, and Israeli Standard 5568 (WCAG 2.0 level AA) ask for a statement
+# with the accessibility coordinator's name and contact details, the date of
+# the last check and what is not yet accessible. Replace this text, or link a
+# full statement, after an accessibility audit.
+[legal.accessibility]
+title = "הצהרת נגישות"
+text = "אנחנו פועלים כדי שהאתר יהיה נגיש לכולם, לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות) ותקן ישראלי 5568 ברמה AA. נתקלתם בבעיית נגישות? כתבו לנו אל {email} או התקשרו {phone}, ונטפל בה בהקדם."
+
+# TO CONFIRM: a draft. A lawyer must write the cancellation policy under the
+# Consumer Protection Law, 5741-1981, and the Consumer Protection (Cancellation
+# of a Transaction) Regulations, 5771-2010: the times to cancel, the
+# cancellation fee, if any, and how to cancel.
+[legal.cancellation]
+title = "ביטול עסקה"
+text = "אפשר לבטל את העסקה בהתאם לחוק הגנת הצרכן, התשמ\"א-1981, ולתקנות שהותקנו מכוחו, בהודעה אל {email} או בטלפון {phone}. בנוסף, ההתחייבות שלנו להחזר כספי מלא בתוך {guaranteeDays} ימים מההתקנה עומדת לרשותכם."
+
+# TO CONFIRM: a draft of the consent that section 30A of the Communications
+# (Bezeq and Broadcasting) Law, 5742-1982, the "Spam Law", asks for before
+# advertising is sent, and of the notice the Privacy Protection Law asks for.
+[legal.contactConsent]
+title = "יצירת קשר והסכמה"
+text = "כשאתם שולחים לנו הודעה בוואטסאפ או במייל, נשתמש בפרטים שמסרתם רק כדי לענות לכם ולתאם את ההתקנה. לא נשלח לכם פרסומות בלי שתסכימו לכך במפורש, ותוכלו לבקש בכל רגע שנפסיק לפנות אליכם ושנמחק את הפרטים שלכם."

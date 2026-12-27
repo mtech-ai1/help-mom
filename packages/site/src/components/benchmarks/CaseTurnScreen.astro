@@ -53,8 +53,11 @@ const rings = [
 ].filter((ring) => ring.rect !== pointedAt);
 ---
 
+{/* A screenshot, with what is drawn over it placed by its pixels: left to
+right on every page. */}
 <div
   class="benchmarks-screen"
+  dir="ltr"
   data-turn-panel={turnIndex}
   hidden={hidden}
   role="img"
@@ -97,7 +100,9 @@ const rings = [
         data-scene-image={answer.modelIndex}
         hidden
       >
-        <p class="benchmarks-scene-image-notice">{answer.note}</p>
+        <p class="benchmarks-scene-image-notice" dir="auto">
+          {answer.note}
+        </p>
       </div>
     ),
   )}

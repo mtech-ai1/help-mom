@@ -1,0 +1,44 @@
+---
+// What the offer holds, stacked: each thing included, a tick beside its title
+// and a line under it, then the price in its box, with what it does not
+// cover, and the call to action.
+import type { CollectionEntry } from "astro:content";
+import type Offer from "../../offer/Offer.ts";
+import CallToAction from "./CallToAction.astro";
+
+interface Props {
+  /** The page's offer section, the offer's placeholders already filled. */
+  offerSection: CollectionEntry<"landingPages">["data"]["offer"];
+  callToAction: CollectionEntry<"landingPages">["data"]["callToAction"];
+  offer: Offer;
+}
+
+const { offerSection, callToAction, offer } = Astro.props;
+---
+
+<section class="landing-section" aria-labelledby="landing-offer-heading">
+  <div class="container landing-narrow">
+    <h2 id="landing-offer-heading">{offerSection.heading}</h2>
+    <ul class="landing-offer-items">
+      {offerSection.items.map((item) => (
+        <li>
+          <span class="landing-tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+          </span>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="landing-price-box">
+      <p class="landing-price-label">{offerSection.priceLabel}</p>
+      <p class="landing-price">{offerSection.price}</p>
+      <p class="landing-price-note">{offerSection.priceNote}</p>
+      <CallToAction callToAction={callToAction} offer={offer} />
+    </div>
+  </div>
+</section>

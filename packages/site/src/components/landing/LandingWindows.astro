@@ -1,0 +1,39 @@
+---
+// For a visitor whose computer runs Windows, where the desktop app does not
+// run yet: the page says so, and offers the home page's Windows waiting list,
+// on the yellow, as the home page shows it. The sales assistant's link leads
+// here, by the section's id.
+import type { CollectionEntry } from "astro:content";
+import type Language from "../../languages/Language.ts";
+import WindowsWaitingList from "../home/WindowsWaitingList.astro";
+
+interface Props {
+  windows: CollectionEntry<"landingPages">["data"]["windows"];
+  language: Language;
+  /** The section's id, which links on the page lead to. */
+  id: string;
+}
+
+const { windows, language, id } = Astro.props;
+---
+
+<section
+  id={id}
+  class="landing-section"
+  aria-labelledby="landing-windows-heading"
+>
+  <div class="container landing-narrow">
+    {/* The waiting list's own styles are the home page's sections'. */}
+    <div class="home-section landing-windows-box">
+      <div>
+        <h2 id="landing-windows-heading">{windows.heading}</h2>
+        <p>{windows.text}</p>
+      </div>
+      <WindowsWaitingList
+        texts={windows.waitingList}
+        language={language}
+        size="large"
+      />
+    </div>
+  </div>
+</section>

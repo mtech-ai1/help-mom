@@ -12,6 +12,7 @@ import sceneImageName from "../../benchmarks/sceneImageName.ts";
 import screenshotName from "../../benchmarks/screenshotName.ts";
 import turnAnswer from "../../benchmarks/turnAnswer.ts";
 import type Language from "../../languages/Language.ts";
+import languageDirection from "../../languages/languageDirection.ts";
 import translations from "../../translations.ts";
 import CaseTurnAnswers from "./CaseTurnAnswers.astro";
 import CaseTurnScreen from "./CaseTurnScreen.astro";
@@ -116,6 +117,7 @@ const afterOf = (
         <p
           class="benchmarks-case-request"
           lang={benchmarkCase.language}
+          dir={languageDirection(benchmarkCase.language)}
           title={benchmarkCase.request}
         >
           “{benchmarkCase.request}”

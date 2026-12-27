@@ -3,6 +3,7 @@
 // the hero, and under it the other features beside the beta's call to
 // action.
 import { getEntry } from "astro:content";
+import DemoAssets from "../../components/demo/DemoAssets.astro";
 import BetaSection from "../../components/home/BetaSection.astro";
 import Hero from "../../components/home/Hero.astro";
 import LanguageSuggestions from "../../components/home/LanguageSuggestions.astro";
@@ -61,22 +62,7 @@ const repositoryUrl = "https://github.com/cyranohelp/cyrano";
     </script>
     <link rel="stylesheet" href="/assets/home.css" />
     <link rel="stylesheet" href="/assets/home-sections.css" />
-    <link rel="stylesheet" href="/assets/demo/stage.css" />
-    <link rel="stylesheet" href="/assets/demo/desktop.css" />
-    <link rel="stylesheet" href="/assets/demo/mail.css" />
-    <link rel="stylesheet" href="/assets/demo/chooser.css" />
-    <link rel="stylesheet" href="/assets/demo/key.css" />
-    <link rel="stylesheet" href="/assets/demo/overlay.css" />
-    <link rel="stylesheet" href="/assets/demo/mascot.css" />
-    <link rel="stylesheet" href="/assets/demo/desktop-app.css" />
-    <link rel="stylesheet" href="/assets/demo/phases.css" />
-    <link rel="stylesheet" href="/assets/demo/scam.css" />
-    <link rel="stylesheet" href="/assets/demo/error.css" />
-    <link rel="stylesheet" href="/assets/demo/remote-support.css" />
-    <link rel="stylesheet" href="/assets/demo/play.css" />
-    <link rel="stylesheet" href="/assets/demo/switch.css" />
-    <link rel="stylesheet" href="/assets/demo/sound.css" />
-    <script is:inline type="module" src="/assets/demo/demo.js"></script>
+    <DemoAssets />
     <script is:inline src="/assets/share.js" defer></script>
     <script is:inline src="/assets/copy-prompt.js" defer></script>
     <script is:inline src="/assets/windows-waiting-list.js" defer></script>

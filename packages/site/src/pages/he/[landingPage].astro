@@ -1,0 +1,113 @@
+---
+// A Hebrew landing page, which sells the offer to one audience: the adult
+// children, or the parents themselves. Its sections follow a direct-response
+// page's order, and its words are its content's; every commercial term is
+// the offer's, which `filledContent` writes into the texts. The sales
+// assistant floats over it, and the legal notices stand over the footer.
+import { getCollection, getEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import DemoAssets from "../../components/demo/DemoAssets.astro";
+import LandingAssurances from "../../components/landing/LandingAssurances.astro";
+import LandingClosing from "../../components/landing/LandingClosing.astro";
+import LandingDemo from "../../components/landing/LandingDemo.astro";
+import LandingFaq from "../../components/landing/LandingFaq.astro";
+import LandingHero from "../../components/landing/LandingHero.astro";
+import LandingMechanism from "../../components/landing/LandingMechanism.astro";
+import LandingOffer from "../../components/landing/LandingOffer.astro";
+import LandingPain from "../../components/landing/LandingPain.astro";
+import LandingWindows from "../../components/landing/LandingWindows.astro";
+import LegalFooter from "../../components/landing/LegalFooter.astro";
+import SalesAssistant from "../../components/salesAssistant/SalesAssistant.astro";
+import pagePath from "../../languages/pagePath.ts";
+import Layout from "../../layouts/Layout.astro";
+import filledContent from "../../offer/filledContent.ts";
+import offerPlaceholders from "../../offer/offerPlaceholders.ts";
+
+export async function getStaticPaths() {
+  const landingPages = await getCollection("landingPages");
+  return landingPages.map((landingPage) => ({
+    params: { landingPage: landingPage.data.slug },
+    props: { landingPage },
+  }));
+}
+
+/** The language of the landing pages, the offer and the sales assistant. */
+const language = "he";
+/** The Windows waiting list's section, which the sales assistant links to. */
+const WINDOWS_SECTION_ID = "windows";
+
+const { landingPage } = Astro.props as {
+  landingPage: CollectionEntry<"landingPages">;
+};
+const offerEntry = await getEntry("offer", language);
+const home = await getEntry("home", language);
+const salesAssistant = await getEntry("salesAssistant", language);
+if (!offerEntry || !home || !salesAssistant) {
+  throw new Error(
+    `The landing pages need src/content/offer/${language}.toml, src/content/home/${language}.toml and src/content/salesAssistant/${language}.toml.`,
+  );
+}
+const placeholders = offerPlaceholders(offerEntry.data);
+const offer = filledContent(offerEntry.data, placeholders);
+// The Windows waiting list's texts keep their `{email}`, which is the
+// visitor's address and the form's to fill.
+const { windows, ...pageTexts } = landingPage.data;
+const page = filledContent(pageTexts, placeholders);
+---
+
+<Layout
+  language={language}
+  page=""
+  singleLanguagePath={`/${language}/${page.slug}/`}
+  title={page.title}
+  description={page.description}
+  brandName={offer.brandName}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/assets/home.css" />
+    <link rel="stylesheet" href="/assets/home-sections.css" />
+    <DemoAssets />
+    <link rel="stylesheet" href="/assets/landing.css" />
+    <script is:inline src="/assets/windows-waiting-list.js" defer></script>
+  </Fragment>
+  <main id="main" class:list={["landing", `landing-for-${page.audience}`]}>
+    <LandingHero
+      hero={page.hero}
+      callToAction={page.callToAction}
+      offer={offer}
+    />
+    <LandingPain pain={page.pain} />
+    <LandingMechanism
+      mechanism={page.mechanism}
+      shortcutKey={offer.shortcutKey}
+    />
+    <LandingDemo demo={page.demo} home={home.data} language={language} />
+    <LandingOffer
+      offerSection={page.offer}
+      callToAction={page.callToAction}
+      offer={offer}
+    />
+    <LandingAssurances guarantee={page.guarantee} urgency={page.urgency} />
+    <LandingFaq
+      faq={page.faq}
+      privacyPolicyPath={pagePath(language, "privacy/")}
+    />
+    <LandingWindows
+      windows={windows}
+      language={language}
+      id={WINDOWS_SECTION_ID}
+    />
+    <LandingClosing
+      closing={page.closing}
+      callToAction={page.callToAction}
+      offer={offer}
+    />
+  </main>
+  <LegalFooter slot="before-footer-bar" legal={offer.legal} />
+  <SalesAssistant
+    slot="after-footer"
+    content={filledContent(salesAssistant.data, placeholders)}
+    offer={offer}
+    windowsWaitingListUrl={`#${WINDOWS_SECTION_ID}`}
+  />
+</Layout>

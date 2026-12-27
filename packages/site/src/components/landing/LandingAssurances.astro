@@ -1,0 +1,53 @@
+---
+// What takes the risk off the buyer, and why the places are few: the
+// guarantee and the true reason for the queue, side by side, each an icon
+// over its heading and its text. No countdown: the reason is the urgency.
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  guarantee: CollectionEntry<"landingPages">["data"]["guarantee"];
+  urgency: CollectionEntry<"landingPages">["data"]["urgency"];
+}
+
+const { guarantee, urgency } = Astro.props;
+
+/** Each card's icon, drawn in strokes on a 24 grid. */
+const assurances = [
+  // A shield with a tick: the guarantee.
+  {
+    ...guarantee,
+    iconPaths: [
+      "M12 3l7 3v5.5c0 4.4-2.9 8-7 9.5c-4.1-1.5-7-5.1-7-9.5V6z",
+      "M9 12l2.2 2.2L15.5 10",
+    ],
+  },
+  // A calendar: the week's installations.
+  {
+    ...urgency,
+    iconPaths: [
+      "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+      "M3 10h18",
+      "M8 3v4",
+      "M16 3v4",
+    ],
+  },
+];
+---
+
+<section class="landing-section" aria-labelledby="landing-assurance-0">
+  <div class="container landing-narrow landing-assurances">
+    {assurances.map((assurance, assuranceIndex) => (
+      <div class="landing-card">
+        <span class="icon-points-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            {assurance.iconPaths.map((iconPath) => (
+              <path d={iconPath} />
+            ))}
+          </svg>
+        </span>
+        <h2 id={`landing-assurance-${assuranceIndex}`}>{assurance.heading}</h2>
+        <p>{assurance.text}</p>
+      </div>
+    ))}
+  </div>
+</section>

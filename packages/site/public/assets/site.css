@@ -161,9 +161,21 @@ q:lang(lt) {
   quotes: "\201E" "\201C";
 }
 
+/*
+ * The pages are written in logical properties, so that a right-to-left
+ * language mirrors them: `Layout.astro` sets the page's direction. What stays
+ * left to right inside right-to-left text, such as a number with its unit, a
+ * model's ID, an address, code or a key's name, is isolated, so that the
+ * punctuation around it keeps to the sentence's side.
+ */
+.left-to-right {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .skip-link {
   position: absolute;
-  left: 1rem;
+  inset-inline-start: 1rem;
   top: -10rem;
   z-index: 10;
   padding: 0.6rem 1rem;
@@ -397,7 +409,7 @@ q:lang(lt) {
   .site-footer .brand-credit-maker {
     --maker-size: 0.66;
     gap: 0.4em;
-    margin-left: 0.1em;
+    margin-inline-start: 0.1em;
     white-space: nowrap;
   }
 
@@ -473,7 +485,7 @@ q:lang(lt) {
   --focus-ring: var(--yellow);
   --focus-halo: var(--ink);
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: calc(100% + 0.5rem);
   z-index: 1;
   min-width: 100%;
@@ -539,7 +551,7 @@ q:lang(lt) {
   display: flex;
   align-items: baseline;
   gap: 0.5em;
-  margin-left: 0.3em;
+  margin-inline-start: 0.3em;
   font-size: calc(var(--maker-size) * 1em);
   font-weight: 400;
 }
@@ -547,6 +559,9 @@ q:lang(lt) {
 /* The name of floor 0, which makes Cyrano, as its logo writes it: in
    brackets and a monospaced face, in the colour of the text beside it. */
 .floor-0-logo {
+  /* Its brackets keep their sides in a right-to-left line. */
+  direction: ltr;
+  unicode-bidi: isolate;
   color: inherit;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-weight: 700;

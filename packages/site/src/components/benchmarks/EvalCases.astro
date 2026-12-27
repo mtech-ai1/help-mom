@@ -7,6 +7,7 @@
 import type { CollectionEntry } from "astro:content";
 import type Benchmark from "../../benchmarks/Benchmark.ts";
 import type Language from "../../languages/Language.ts";
+import languageDirection from "../../languages/languageDirection.ts";
 import CaseDetail from "./CaseDetail.astro";
 
 interface Props {
@@ -55,6 +56,7 @@ const indexedCases = benchmark.cases.map((benchmarkCase, caseIndex) => ({
                       <span
                         class="benchmarks-tree-request"
                         lang={benchmarkCase.language}
+                        dir={languageDirection(benchmarkCase.language)}
                       >
                         {benchmarkCase.request}
                       </span>

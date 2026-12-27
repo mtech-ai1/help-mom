@@ -9,7 +9,10 @@ import guideDemoSchema from "./homeSchemas/guideDemoSchema.ts";
 import remoteSupportDemoSchema from "./homeSchemas/remoteSupportDemoSchema.ts";
 import scamDemoSchema from "./homeSchemas/scamDemoSchema.ts";
 import titledTextSchema from "./homeSchemas/titledTextSchema.ts";
+import landingPageSchema from "./landingPages/landingPageSchema.ts";
+import offerSchema from "./offer/offerSchema.ts";
 import privacyPageSchema from "./privacyPageSchema.ts";
+import salesAssistantSchema from "./salesAssistant/salesAssistantSchema.ts";
 
 /** A text with `{count}` where a number goes. */
 const pluralForm = z.string().includes("{count}");
@@ -204,4 +207,35 @@ const benchmarks = defineCollection({
   schema: benchmarksPageSchema,
 });
 
-export const collections = { home, privacy, benchmarks };
+/**
+ * The offer that the landing pages and the sales assistant sell, one entry per
+ * language it is sold in: every commercial term and contact detail.
+ */
+const offer = defineCollection({
+  loader: glob({ pattern: "*.toml", base: "src/content/offer" }),
+  schema: offerSchema,
+});
+
+/**
+ * The landing pages, which sell the offer in Hebrew, one entry per audience,
+ * named after it; each entry's `slug` is its address.
+ */
+const landingPages = defineCollection({
+  loader: glob({ pattern: "*.toml", base: "src/content/landingPages" }),
+  schema: landingPageSchema,
+});
+
+/** The sales assistant's texts and knowledge base, one entry per language. */
+const salesAssistant = defineCollection({
+  loader: glob({ pattern: "*.toml", base: "src/content/salesAssistant" }),
+  schema: salesAssistantSchema,
+});
+
+export const collections = {
+  home,
+  privacy,
+  benchmarks,
+  offer,
+  landingPages,
+  salesAssistant,
+};

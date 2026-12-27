@@ -28,7 +28,10 @@ const { name, hidden, playLabel, captionsLabel, soundLabel, captionLines } =
 ---
 
 <figure class="demo" data-demo={name} data-phase="start" hidden={hidden}>
-  <div class="demo-computer">
+  {/* A picture of a computer, whose screen keeps its layout in every
+  language: left to right, so that a right-to-left page does not mirror it.
+  `stage.css` gives each text on it the direction of its own letters. */}
+  <div class="demo-computer" dir="ltr">
     <div class="demo-bezel">
       <div class="demo-screen" aria-hidden="true">
         <slot />

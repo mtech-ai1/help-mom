@@ -1,0 +1,26 @@
+---
+// The stylesheets and the script of the hero's scene and its demos, for the
+// head of a page that shows them.
+const stylesheets = [
+  "stage",
+  "desktop",
+  "mail",
+  "chooser",
+  "key",
+  "overlay",
+  "mascot",
+  "desktop-app",
+  "phases",
+  "scam",
+  "error",
+  "remote-support",
+  "play",
+  "switch",
+  "sound",
+];
+---
+
+{stylesheets.map((stylesheet) => (
+  <link rel="stylesheet" href={`/assets/demo/${stylesheet}.css`} />
+))}
+<script is:inline type="module" src="/assets/demo/demo.js"></script>

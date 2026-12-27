@@ -21,13 +21,13 @@ pub(crate) const GERMAN: HelpersPageText = HelpersPageText {
     close: "Schließen",
     no_key_yet: "Hat noch keinen Schlüssel",
     waiting: "Ausstehend",
-    pairing_instruction_template: "{name} öffnet {address} und gibt diesen Code ein. \
+    pairing_instruction_template: "\u{200e}{name} öffnet {address} und gibt diesen Code ein. \
                                    Er gilt 10 Minuten und funktioniert nur einmal. \
                                    Geben Sie ihn nur einer Person, die Sie kennen und der Sie vertrauen, nie \
                                    jemandem, der Sie angerufen hat.",
     key_received: "Hat den Schlüssel erhalten",
-    edit_template: "{name} bearbeiten",
-    remove_template: "{name} entfernen",
+    edit_template: "\u{200e}{name} bearbeiten",
+    remove_template: "\u{200e}{name} entfernen",
     photo_unreadable: "Dieses Bild lässt sich nicht verwenden. Wählen Sie ein anderes.",
     save_failed: "Der Helfer kann nicht gespeichert werden.",
     pairing_failed: "Ich kann den Code nicht erstellen. Versuchen Sie es etwas später noch einmal.",

@@ -1,6 +1,6 @@
-use cyrano_theme::{SECONDARY_TEXT, TEXT, Typeface};
+use cyrano_theme::{SECONDARY_TEXT, TEXT, Typeface, has_right_to_left_text};
 use eframe::egui::text::LayoutJob;
-use eframe::egui::{Align, FontId, Label, Layout, RichText, TextFormat, Ui};
+use eframe::egui::{Align, FontId, Label, Layout, TextFormat, Ui};
 
 use crate::MicrophonePermission;
 use crate::pages::row_frame::{name_and_detail, row_frame};
@@ -8,7 +8,10 @@ use crate::permission::permissions_state::{MicrophoneTestState, PermissionsState
 use crate::settings_app::SettingsApp;
 use crate::settings_theme::{BODY_SIZE, DETAIL_SIZE};
 use crate::text::{PermissionsPageText, SettingsText};
-use crate::widgets::{ButtonLook, StatusDisc, level_bars, numbered_instruction, settings_button};
+use crate::widgets::{
+    ButtonLook, StatusDisc, directed_layout, level_bars, numbered_instruction, one_line_label, settings_button,
+    text_label, widget_layout_job,
+};
 
 /// The instructions start under the permission's name, past its row's
 /// padding and its disc.
@@ -49,7 +52,7 @@ fn microphone_row(ui: &mut Ui, permissions_state: &mut PermissionsState, permiss
     };
     row_frame(ui, |ui| {
         status_disc.show(ui);
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             match microphone_permission {
                 MicrophonePermission::Granted => {
                     if let Some(levels) = &levels {
@@ -96,21 +99,13 @@ fn screen_recording_section(
     let mut restart_requested = false;
     ui.horizontal(|ui| {
         ui.add_space(INSTRUCTIONS_INDENT);
-        ui.vertical(|ui| {
+        ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
             ui.spacing_mut().item_spacing.y = 18.0;
             // The next thing to do is the primary button: opening the
             // system's settings, then, once they are open, restarting.
             let opened = permissions_state.system_settings_opened;
             numbered_instruction(ui, 1, |ui| {
-                let mut place_layout_job = LayoutJob::default();
-                let format = |font_id: FontId| TextFormat { font_id, color: TEXT, ..TextFormat::default() };
-                place_layout_job.append(permissions_text.switch_on_in, 0.0, format(Typeface::regular(BODY_SIZE)));
-                place_layout_job.append(
-                    permissions_text.screen_recording_place,
-                    6.0,
-                    format(Typeface::bold(BODY_SIZE)),
-                );
-                ui.add(Label::new(place_layout_job).wrap());
+                place_instruction(ui, permissions_text);
                 let button_look = if opened { ButtonLook::Secondary } else { ButtonLook::Primary };
                 if settings_button(ui, permissions_text.open_system_settings, button_look, true).clicked() {
                     permissions_state.permissions.open_screen_recording_settings();
@@ -118,7 +113,7 @@ fn screen_recording_section(
                 }
             });
             numbered_instruction(ui, 2, |ui| {
-                ui.label(RichText::new(permissions_text.then_restart).font(Typeface::regular(BODY_SIZE)).color(TEXT));
+                text_label(ui, permissions_text.then_restart, Typeface::regular(BODY_SIZE), TEXT);
                 let button_look = if opened { ButtonLook::Primary } else { ButtonLook::Secondary };
                 restart_requested = settings_button(ui, permissions_text.restart, button_look, true).clicked();
             });
@@ -127,11 +122,28 @@ fn screen_recording_section(
     restart_requested
 }
 
+/// Where to switch Cyrano on: the sentence and, after it, the place in the
+/// system's settings, in bold. The bidirectional layout writes a text in one
+/// font, so a sentence with right-to-left letters has its place as it is.
+fn place_instruction(ui: &mut Ui, permissions_text: &PermissionsPageText) {
+    let (sentence, place) = (permissions_text.switch_on_in, permissions_text.screen_recording_place);
+    let layout_job = if has_right_to_left_text(sentence) || has_right_to_left_text(place) {
+        let instruction = format!("{sentence} {place}");
+        widget_layout_job(ui, &instruction, Typeface::regular(BODY_SIZE), TEXT, ui.available_width())
+    } else {
+        let mut layout_job = LayoutJob::default();
+        let format = |font_id: FontId| TextFormat { font_id, color: TEXT, ..TextFormat::default() };
+        layout_job.append(sentence, 0.0, format(Typeface::regular(BODY_SIZE)));
+        layout_job.append(place, 6.0, format(Typeface::bold(BODY_SIZE)));
+        layout_job
+    };
+    ui.add(Label::new(layout_job).wrap());
+}
+
 /// The permission's name and, under it, its state.
 fn permission_name_and_status(ui: &mut Ui, name: &str, status: &str) {
     let detail_height = ui.fonts_mut(|fonts| fonts.row_height(&Typeface::regular(DETAIL_SIZE)));
     name_and_detail(ui, name, detail_height, |ui| {
-        let detail = RichText::new(status).font(Typeface::regular(DETAIL_SIZE)).color(SECONDARY_TEXT);
-        ui.add(Label::new(detail).truncate());
+        one_line_label(ui, status, Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT);
     });
 }

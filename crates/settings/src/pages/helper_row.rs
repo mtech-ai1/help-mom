@@ -1,11 +1,9 @@
 use std::time::SystemTime;
 
 use cyrano_configuration::ShownName;
-use cyrano_theme::{GREEN, INK, OUTLINE, Portrait, SECONDARY_TEXT, SURFACE, Typeface, YELLOW};
+use cyrano_theme::{GREEN, INK, Portrait, SECONDARY_TEXT, SURFACE, Typeface, YELLOW};
 use eframe::egui::epaint::TextShape;
-use eframe::egui::{
-    Align, Color32, CursorIcon, Id, Key, Label, Layout, Rect, Response, RichText, Sense, Stroke, Ui, Vec2, vec2,
-};
+use eframe::egui::{Align, Color32, CursorIcon, Id, Key, Layout, Rect, Response, Sense, Stroke, Ui, Vec2, vec2};
 
 use crate::Helper;
 use crate::helpers::helpers_state::{Draft, RowState};
@@ -19,14 +17,16 @@ use crate::pages::waiting_word::waiting_word;
 use crate::settings_theme::{BODY_SIZE, DETAIL_SIZE, OUTLINE_WIDTH, ROW_HEIGHT};
 use crate::text::{HelpersPageText, TextFieldMenuText};
 use crate::widgets::{
-    ButtonLook, IconButtonLook, LineIcon, StatusTone, icon_button, row_status_line, settings_button, small_field,
+    ButtonLook, FieldStart, IconButtonLook, LineIcon, StatusTone, WidgetMirror, directed_layout, hint_text, hover_text,
+    icon_button, one_line_label, row_status_line, settings_button, small_field,
 };
 
 const BADGE_SIZE: f32 = 24.0;
 /// A status line's height under the name: its bold text's.
 const STATUS_LINE_HEIGHT: f32 = 23.0;
-/// The text beside the portrait, from the row's left edge: the name, what
-/// the row says under it, and the instruction under the top line.
+/// The text beside the portrait, from the row's edge where the window's
+/// lines start: the name, what the row says under it, and the instruction
+/// under the top line.
 const TEXT_LEFT: f32 = ROW_PADDING + Portrait::ROW_SIZE + CONTENTS_GAP;
 /// Between the instruction and the row's bottom edge.
 const INSTRUCTION_BOTTOM_MARGIN: f32 = 14.0;
@@ -56,7 +56,7 @@ pub(crate) fn helper_row(
         if let RowState::KeyReceived = row_state {
             photo_badge(ui, photo.rect, GREEN, LineIcon::Tick);
         }
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             // In a scope of their own: egui names a widget after how many
             // came before it, and the states differ in their buttons. The
             // name, drawn after them, is then the same widget in every state.
@@ -74,7 +74,8 @@ pub(crate) fn helper_row(
         // Inside the row, which is shorter than the instruction while it
         // grows and shrinks.
         let painter = ui.painter().with_clip_rect(row_rect);
-        let position = row_rect.min + vec2(TEXT_LEFT, ROW_HEIGHT);
+        let instruction_rect = Rect::from_min_size(row_rect.min + vec2(TEXT_LEFT, ROW_HEIGHT), instruction.size());
+        let position = WidgetMirror::of(ui, row_rect).rect(instruction_rect).min;
         painter.add(TextShape::new(position, instruction, SECONDARY_TEXT).with_opacity_factor(openness));
     }
     action
@@ -97,7 +98,7 @@ pub(crate) fn draft_row(
     row_frame(ui, |ui| {
         let photo_clicked = editable_portrait(ui, &draft.name, draft.photo.as_deref(), page_text);
         let mut action = photo_clicked.then_some(HelpersAction::PickPhoto);
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             let named = ShownName::of_typed(&draft.name).is_some();
             let confirm_action = || match draft.id {
                 None => HelpersAction::AddWithPairingCode,
@@ -137,12 +138,14 @@ pub(crate) fn small_name_field(
     text_field_menu_text: &TextFieldMenuText,
 ) -> Response {
     let free_width = ui.available_width();
+    let hint = hint_text(ui, hint, &Typeface::regular(BODY_SIZE));
     small_field(
         ui,
         name,
+        FieldStart::WithTheWindow,
         |name_field| {
             name_field
-                .hint_text(RichText::new(hint).font(Typeface::regular(BODY_SIZE)).color(OUTLINE))
+                .hint_text(hint)
                 .char_limit(ShownName::MAXIMUM_CHARACTERS)
                 .background_color(SURFACE)
                 .desired_width(free_width)
@@ -156,9 +159,10 @@ pub(crate) fn small_name_field(
 /// was clicked.
 pub(crate) fn editable_portrait(ui: &mut Ui, name: &str, photo: Option<&[u8]>, page_text: &HelpersPageText) -> bool {
     let photo_label = if photo.is_some() { page_text.change_photo } else { page_text.choose_photo };
-    let portrait = row_portrait(ui, name, photo, Sense::click())
-        .on_hover_cursor(CursorIcon::PointingHand)
-        .on_hover_text(photo_label);
+    let portrait = hover_text(
+        row_portrait(ui, name, photo, Sense::click()).on_hover_cursor(CursorIcon::PointingHand),
+        photo_label,
+    );
     photo_badge(ui, portrait.rect, YELLOW, LineIcon::Camera);
     portrait.clicked()
 }
@@ -171,10 +175,10 @@ fn row_portrait(ui: &mut Ui, name: &str, photo: Option<&[u8]>, sense: Sense) -> 
     response
 }
 
-/// The round badge at the photo's bottom right corner: `icon` in ink on
-/// `fill`.
+/// The round badge at the photo's bottom corner, on the side where the
+/// window's lines end: `icon` in ink on `fill`.
 fn photo_badge(ui: &Ui, photo: Rect, fill: Color32, icon: LineIcon) {
-    let centre = photo.right_bottom() + Vec2::splat(5.0 - BADGE_SIZE / 2.0);
+    let centre = WidgetMirror::of(ui, photo).position(photo.right_bottom() + Vec2::splat(5.0 - BADGE_SIZE / 2.0));
     let painter = ui.painter();
     painter.circle(centre, BADGE_SIZE / 2.0, fill, Stroke::new(OUTLINE_WIDTH, SURFACE));
     icon.paint(painter, Rect::from_center_size(centre, Vec2::splat(14.0)), INK, 2.8);
@@ -189,14 +193,13 @@ fn row_detail(ui: &mut Ui, row_state: &RowState, page_text: &HelpersPageText) {
         RowState::KeyReceived => row_status_line(ui, StatusTone::Success, page_text.key_received),
         RowState::KeySince { key_received_at } => {
             let key_since = key_since(*key_received_at, page_text);
-            let detail = RichText::new(key_since).font(Typeface::regular(DETAIL_SIZE)).color(SECONDARY_TEXT);
-            ui.add(Label::new(detail).truncate());
+            one_line_label(ui, &key_since, Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT);
         }
     }
 }
 
-/// The row's buttons, from the right, as a right-to-left layout places
-/// them: the main one, then the others before it.
+/// The row's buttons, from where the window's lines end, as the layout that
+/// they are in places them: the main one, then the others before it.
 fn row_buttons(
     ui: &mut Ui,
     helper: &Helper,

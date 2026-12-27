@@ -1,6 +1,6 @@
 use cyrano_configuration::Shortcut;
 use cyrano_theme::{SECONDARY_TEXT, SURFACE, TEXT, Typeface, YELLOW};
-use eframe::egui::{Align, CornerRadius, Label, Layout, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use eframe::egui::{Align, CornerRadius, Layout, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use crate::pages::row_frame::{name_and_detail, row_frame};
 use crate::permission::portal_permissions_state::PortalAnswers;
@@ -10,8 +10,8 @@ use crate::setup::setup_app::SetupApp;
 use crate::setup::trigger_keys::trigger_keys;
 use crate::text::{SettingsText, SetupWizardText};
 use crate::widgets::{
-    ButtonLook, LineIcon, StatusDisc, StatusTone, settings_button, settings_button_with_icon, shortcut_label,
-    status_line,
+    ButtonLook, LineIcon, StatusDisc, StatusTone, WidgetMirror, directed_layout, one_line_label, settings_button,
+    settings_button_with_icon, shortcut_label, status_line, text_galley, text_label,
 };
 use crate::{BoundTriggers, ScreenSharing};
 
@@ -59,20 +59,19 @@ impl SetupApp {
 /// them. The first dialog lists `shortcut`, what it does and its keys.
 /// Returns whether the user pressed it.
 fn instructions(ui: &mut Ui, setup_wizard_text: &SetupWizardText, shortcut: (&str, &str), asking: bool) -> bool {
-    let two_dialogs = RichText::new(setup_wizard_text.two_dialogs).font(Typeface::regular(BODY_SIZE));
-    ui.add(Label::new(two_dialogs.color(SECONDARY_TEXT)).wrap());
+    text_label(ui, setup_wizard_text.two_dialogs, Typeface::regular(BODY_SIZE), SECONDARY_TEXT);
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = GAP;
         let column_width = (ui.available_width() - GAP) / 2.0;
         ui.allocate_ui(vec2(column_width, 0.0), |ui| {
-            ui.vertical(|ui| {
+            ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
                 ui.spacing_mut().item_spacing.y = 10.0;
                 instruction(ui, 1, setup_wizard_text.press_add);
                 add_keyboard_shortcuts_drawing(ui, setup_wizard_text, shortcut);
             });
         });
         ui.allocate_ui(vec2(column_width, 0.0), |ui| {
-            ui.vertical(|ui| {
+            ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
                 ui.spacing_mut().item_spacing.y = 10.0;
                 instruction(ui, 2, setup_wizard_text.choose_screen_then_share);
                 share_screen_drawing(ui, setup_wizard_text);
@@ -80,7 +79,8 @@ fn instructions(ui: &mut Ui, setup_wizard_text: &SetupWizardText, shortcut: (&st
         });
     });
     let mut show_dialogs = false;
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), SMALL_HEIGHT), Layout::left_to_right(Align::Center), |ui| {
+    let button_line_layout = directed_layout(ui, Layout::left_to_right(Align::Center));
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), SMALL_HEIGHT), button_line_layout, |ui| {
         // As tall as the button, so that the line that replaces it while
         // the dialogs show takes the same room.
         ui.set_min_height(SMALL_HEIGHT);
@@ -156,13 +156,12 @@ fn permission_row(ui: &mut Ui, name: &str, detail: &str, granted: bool, (retry, 
     row_frame(ui, |ui| {
         let status_disc = if granted { StatusDisc::Success } else { StatusDisc::Failure };
         status_disc.show(ui);
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             let retried = !granted
                 && settings_button_with_icon(ui, retry, ButtonLook::Primary, enabled, LineIcon::Restart).clicked();
             let detail_height = ui.fonts_mut(|fonts| fonts.row_height(&Typeface::regular(DETAIL_SIZE)));
             name_and_detail(ui, name, detail_height, |ui| {
-                let detail = RichText::new(detail).font(Typeface::regular(DETAIL_SIZE)).color(SECONDARY_TEXT);
-                ui.add(Label::new(detail).truncate());
+                one_line_label(ui, detail, Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT);
             });
             retried
         })
@@ -176,14 +175,10 @@ fn log_in_again_message(ui: &mut Ui, setup_wizard_text: &SetupWizardText) {
     let [horizontal_padding, vertical_padding] = MESSAGE_PADDING;
     let width = ui.available_width();
     let text_width = width - 2.0 * horizontal_padding - MESSAGE_ICON_SIZE - 12.0;
-    let title_galley = ui.painter().layout(
-        setup_wizard_text.log_in_again_title.to_string(),
-        Typeface::bold(NAME_SIZE),
-        TEXT,
-        text_width,
-    );
-    let body_galley =
-        ui.painter().layout(setup_wizard_text.log_in_again.to_string(), Typeface::regular(BODY_SIZE), TEXT, text_width);
+    let title = setup_wizard_text.log_in_again_title;
+    let title_galley = text_galley(ui.painter(), title, Typeface::bold(NAME_SIZE), TEXT, text_width);
+    let body = setup_wizard_text.log_in_again;
+    let body_galley = text_galley(ui.painter(), body, Typeface::regular(BODY_SIZE), TEXT, text_width);
     let height = 2.0 * vertical_padding + title_galley.size().y + 4.0 + body_galley.size().y;
     let (rect, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());
     let painter = ui.painter();
@@ -192,24 +187,23 @@ fn log_in_again_message(ui: &mut Ui, setup_wizard_text: &SetupWizardText) {
         rect.min + vec2(horizontal_padding, vertical_padding + 1.0),
         vec2(MESSAGE_ICON_SIZE, MESSAGE_ICON_SIZE),
     );
-    LineIcon::AttentionRing.paint(painter, icon_rect, YELLOW, 2.2);
+    let widget_mirror = WidgetMirror::of(ui, rect);
+    LineIcon::AttentionRing.paint(painter, widget_mirror.rect(icon_rect), YELLOW, 2.2);
     let text_left = icon_rect.right() + 12.0;
     let title_height = title_galley.size().y;
-    painter.galley(pos2(text_left, rect.top() + vertical_padding), title_galley, TEXT);
-    painter.galley(pos2(text_left, rect.top() + vertical_padding + title_height + 4.0), body_galley, TEXT);
+    widget_mirror.paint_galley(painter, pos2(text_left, rect.top() + vertical_padding), title_galley, TEXT);
+    let body_top_left = pos2(text_left, rect.top() + vertical_padding + title_height + 4.0);
+    widget_mirror.paint_galley(painter, body_top_left, body_galley, TEXT);
 }
 
 /// An instruction: its number on a yellow disc, beside its text, as tall as
 /// two lines of it.
 fn instruction(ui: &mut Ui, number: u8, text: &str) {
-    ui.allocate_ui_with_layout(
-        vec2(ui.available_width(), INSTRUCTION_HEIGHT),
-        Layout::left_to_right(Align::Min),
-        |ui| {
-            ui.set_min_height(INSTRUCTION_HEIGHT);
-            ui.spacing_mut().item_spacing.x = 12.0;
-            StatusDisc::Number(number).show(ui);
-            ui.add(Label::new(RichText::new(text).font(Typeface::regular(NAME_SIZE)).color(TEXT)).wrap());
-        },
-    );
+    let instruction_layout = directed_layout(ui, Layout::left_to_right(Align::Min));
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), INSTRUCTION_HEIGHT), instruction_layout, |ui| {
+        ui.set_min_height(INSTRUCTION_HEIGHT);
+        ui.spacing_mut().item_spacing.x = 12.0;
+        StatusDisc::Number(number).show(ui);
+        text_label(ui, text, Typeface::regular(NAME_SIZE), TEXT);
+    });
 }

@@ -23,7 +23,7 @@ pub(crate) const POLISH: HelpersPageText = HelpersPageText {
     close: "Zamknij",
     no_key_yet: "Nie ma jeszcze klucza",
     waiting: "Oczekiwanie",
-    pairing_instruction_template: "{name} otwiera {address} i wpisuje ten kod. \
+    pairing_instruction_template: "\u{200e}{name} otwiera {address} i wpisuje ten kod. \
                                    Kod jest ważny 10 minut i działa tylko raz. \
                                    Podaj go tylko osobie, którą znasz i której ufasz, nigdy komuś, kto do ciebie \
                                    zadzwonił.",

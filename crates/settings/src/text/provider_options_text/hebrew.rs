@@ -23,7 +23,7 @@ pub(crate) const HEBREW: ProviderOptionsText = ProviderOptionsText {
     transcription_model_label: "תמלול",
     speech_model_label: "דיבור",
     voice_label: "קול",
-    default_voice_template: "{voice} (ברירת מחדל)",
+    default_voice_template: "\u{200f}{voice} (ברירת מחדל)",
     listen: "האזנה",
     reading: "מקריא…",
     voice_sample_sentence: "שלום, אני Cyrano: אני מראה לכם מה לעשות, צעד אחר צעד.",

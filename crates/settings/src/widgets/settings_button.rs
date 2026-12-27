@@ -4,8 +4,10 @@ use eframe::egui::{
 };
 
 use crate::settings_theme::{BODY_SIZE, OUTLINE_WIDTH, SMALL_HEIGHT, SMALL_RADIUS};
+use crate::widgets::direction::WidgetMirror;
 use crate::widgets::focus_ring::focus_ring;
 use crate::widgets::line_icon::LineIcon;
+use crate::widgets::text_layout::text_galley;
 
 /// A button in the design system's looks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,7 +58,8 @@ pub(crate) fn main_button(ui: &mut Ui, label: &str, look: ButtonLook, enabled: b
     button(ui, label, look, enabled, MAIN_MIN_WIDTH, None)
 }
 
-/// An S button at least `min_width` wide, with `icon` before its label.
+/// An S button at least `min_width` wide, with `icon` before its label, on
+/// the side where the window's lines start.
 /// Under the pointer the primary turns the yellow hover, the secondary
 /// takes the raised fill; disabled, either is raised with an outline-grey
 /// label.
@@ -68,7 +71,7 @@ fn button(
     min_width: f32,
     icon: Option<LineIcon>,
 ) -> Response {
-    let galley = ui.painter().layout_no_wrap(label.to_string(), Typeface::bold(BODY_SIZE), TEXT);
+    let galley = text_galley(ui.painter(), label, Typeface::bold(BODY_SIZE), TEXT, f32::INFINITY);
     let icon_width = if icon.is_some() { ICON_SIZE + ICON_GAP } else { 0.0 };
     let width = (galley.size().x + icon_width + 2.0 * PADDING).max(min_width);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
@@ -94,13 +97,15 @@ fn button(
     }
     let painter = ui.painter();
     painter.rect(rect, corner_radius, fill, stroke, StrokeKind::Inside);
-    let galley = painter.layout_no_wrap(label.to_string(), Typeface::bold(BODY_SIZE), text_colour);
+    let galley = text_galley(painter, label, Typeface::bold(BODY_SIZE), text_colour, f32::INFINITY);
+    let widget_mirror = WidgetMirror::of(ui, rect);
     let contents_left = rect.center().x - (icon_width + galley.size().x) / 2.0;
     if let Some(icon) = icon {
         let icon_rect =
             Rect::from_min_size(pos2(contents_left, rect.center().y - ICON_SIZE / 2.0), vec2(ICON_SIZE, ICON_SIZE));
-        icon.paint(painter, icon_rect, text_colour, ICON_LINE_WIDTH);
+        icon.paint(painter, widget_mirror.rect(icon_rect), text_colour, ICON_LINE_WIDTH);
     }
-    painter.galley(pos2(contents_left + icon_width, rect.center().y - galley.size().y / 2.0), galley, text_colour);
+    let label_top_left = pos2(contents_left + icon_width, rect.center().y - galley.size().y / 2.0);
+    widget_mirror.paint_galley(painter, label_top_left, galley, text_colour);
     response
 }

@@ -2,9 +2,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use cyrano_configuration::{ConfigurationDirectory, Language, Shortcut};
-use cyrano_theme::{RAISED, Typeface};
+use cyrano_theme::{LayoutDirection, Typeface};
 use eframe::egui::{
-    CentralPanel, Context, Frame, Id, Margin, Panel, Rect, Stroke, TextureHandle, Theme, Ui, ViewportCommand, Visuals,
+    Align, CentralPanel, Context, Frame, Id, Layout, Margin, Panel, Rect, TextureHandle, Theme, Ui, ViewportCommand,
+    Visuals,
 };
 
 use crate::account::account_state::AccountState;
@@ -19,21 +20,14 @@ use crate::save_outcome::SaveOutcome;
 use crate::settings_form::SettingsForm;
 use crate::settings_page::SettingsPage;
 use crate::settings_style::settings_style;
-use crate::settings_theme::{PAGE_MARGIN, PAGE_VERTICAL_MARGIN, SIDEBAR_WIDTH};
+use crate::settings_theme::{PAGE_MARGIN, PAGE_VERTICAL_MARGIN};
 use crate::sidebar_logo::sidebar_logo;
-use crate::text::SettingsText;
+use crate::text::{SettingsText, layout_direction};
+use crate::widgets::directed_layout;
 use crate::window_chrome::close_control::close_control;
-use crate::window_chrome::close_control_look::CloseControlLook;
 use crate::window_chrome::window_drag_area::window_drag_area;
 use crate::window_chrome::window_frame::{WINDOW_BORDER_WIDTH, window_frame};
 use crate::{BoundTriggers, SettingsWindowCapabilities, SettingsWindowOutcome};
-
-/// Above the sidebar's header, which starts below the traffic lights when
-/// they take the window's top left corner.
-const SIDEBAR_TOP_MARGIN: i8 = match CloseControlLook::OF_SYSTEM {
-    CloseControlLook::Macos => 48,
-    CloseControlLook::Xfce => 28,
-};
 
 /// The settings window's state. Its pages are drawn by the `pages` modules.
 pub(crate) struct SettingsApp {
@@ -180,9 +174,12 @@ impl eframe::App for SettingsApp {
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-        // The window speaks the language being chosen, from the moment it is.
+        // The window speaks the language being chosen, from the moment it is,
+        // and runs as it is written.
         let language = self.form.configuration_file.language();
         let text = SettingsText::of(language);
+        let layout_direction = layout_direction(language);
+        layout_direction.install(ui.ctx());
         if self.title_language != Some(language) {
             ui.ctx().send_viewport_cmd(ViewportCommand::Title(text.window_title.to_string()));
             self.title_language = Some(language);
@@ -196,18 +193,7 @@ impl eframe::App for SettingsApp {
         // the sidebar and the page's top margin move it.
         window_frame(ui);
         let window_rect = ui.ctx().content_rect();
-        let sidebar_rect = Panel::left("sidebar")
-            .exact_size(SIDEBAR_WIDTH)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(Frame::new().inner_margin(Margin { left: 16, right: 16, top: SIDEBAR_TOP_MARGIN, bottom: 24 }))
-            .show(ui, |ui| {
-                window_drag_area(ui, ui.clip_rect(), Id::unique("sidebar_drag"));
-                self.sidebar(ui, text);
-            })
-            .response
-            .rect;
-        ui.painter().vline(sidebar_rect.right(), sidebar_rect.y_range(), Stroke::new(1.0, RAISED));
+        let sidebar_rect = self.sidebar_panel(ui, text);
         // The microphone's test runs only while its page shows it: checked
         // after the sidebar, which may have just left the page, as no frame
         // may follow to stop it.
@@ -227,8 +213,12 @@ impl eframe::App for SettingsApp {
                 .frame(Frame::new().inner_margin(Margin::symmetric(PAGE_MARGIN, 0)))
                 .show(ui, |ui| self.save_bar(ui, text));
         }
+        let page_x_range = match layout_direction {
+            LayoutDirection::LeftToRight => sidebar_rect.right()..=window_rect.right(),
+            LayoutDirection::RightToLeft => window_rect.left()..=sidebar_rect.left(),
+        };
         let top_margin_rect = Rect::from_x_y_ranges(
-            sidebar_rect.right()..=window_rect.right(),
+            page_x_range,
             window_rect.top()..=window_rect.top() + f32::from(PAGE_VERTICAL_MARGIN),
         );
         window_drag_area(ui, top_margin_rect, Id::unique("page_top_drag"));
@@ -241,8 +231,11 @@ impl eframe::App for SettingsApp {
             bottom: if self.selected_page.has_save_bar() { 0 } else { WINDOW_BORDER_WIDTH },
         });
         CentralPanel::default().frame(page_frame).show(ui, |ui| {
-            let title = self.selected_page.title(text);
-            pinned_title_page(ui, title, |ui| self.page(ui, text, language));
+            // Every row of the page starts where this column does.
+            ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
+                let title = self.selected_page.title(text);
+                pinned_title_page(ui, title, |ui| self.page(ui, text, language));
+            });
         });
         // Over the sidebar or the page, in the window's corner.
         close_control(ui, text.close);

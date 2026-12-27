@@ -1,9 +1,10 @@
 use cyrano_theme::{INK, TEXT, Typeface};
 use eframe::egui::scroll_area::ScrollAreaOutput;
 use eframe::egui::style::ScrollFadeStyle;
-use eframe::egui::{Frame, Margin, RichText, ScrollArea, Ui, UiBuilder};
+use eframe::egui::{Frame, Margin, ScrollArea, Ui, UiBuilder};
 
 use crate::settings_theme::{PAGE_MARGIN, PAGE_VERTICAL_MARGIN, TITLE_SIZE};
+use crate::widgets::text_label;
 
 /// The scroll bar floats in this much of the page's right margin, beside
 /// the fields.
@@ -25,7 +26,7 @@ pub(crate) fn pinned_title_page<R>(
     title: &str,
     add_contents: impl FnOnce(&mut Ui) -> R,
 ) -> ScrollAreaOutput<R> {
-    let title_rect = ui.label(RichText::new(title).font(Typeface::bold(TITLE_SIZE)).color(TEXT)).rect;
+    let title_rect = text_label(ui, title, Typeface::bold(TITLE_SIZE), TEXT).rect;
     let mut scrolling_rect = ui.max_rect();
     scrolling_rect.set_top(title_rect.bottom() + TITLE_GAP);
     ui.scope_builder(UiBuilder::new().max_rect(scrolling_rect), |ui| {

@@ -1,6 +1,6 @@
 use cyrano_configuration::{KeyedAiProvider, Language};
-use cyrano_theme::TEXT;
-use eframe::egui::{Align, Label, Layout, RichText, Ui, vec2};
+use cyrano_theme::{TEXT, Typeface};
+use eframe::egui::{Align, Layout, Ui, vec2};
 
 use crate::AccountPlan;
 use crate::account::account_state::{AccountKnowledge, AccountNotice, AccountOperation};
@@ -11,7 +11,8 @@ use crate::settings_app::SettingsApp;
 use crate::settings_theme::{BODY_SIZE, CONTROL_HEIGHT, SETTINGS_FIELD_LOOK, SETTINGS_FORM_LOOK};
 use crate::text::SettingsText;
 use crate::widgets::{
-    ButtonLook, StatusTone, form_row, main_button, note, settings_button, small_field, status_line, usage_bar,
+    ButtonLook, FieldStart, StatusTone, directed_layout, form_row, main_button, note, settings_button, small_field,
+    status_line, text_label, usage_bar,
 };
 
 /// Wide enough for an invitation code.
@@ -124,11 +125,13 @@ impl SettingsApp {
                     // An S field, as tall as the button beside it, the two
                     // centred on a control's line, as the label is.
                     let line_size = vec2(ui.available_width(), CONTROL_HEIGHT);
-                    ui.allocate_ui_with_layout(line_size, Layout::left_to_right(Align::Center), |ui| {
+                    let line_layout = directed_layout(ui, Layout::left_to_right(Align::Center));
+                    ui.allocate_ui_with_layout(line_size, line_layout, |ui| {
                         ui.set_min_height(CONTROL_HEIGHT);
                         small_field(
                             ui,
                             &mut self.account.invitation_code,
+                            FieldStart::Left,
                             |invitation_field| invitation_field.desired_width(INVITATION_FIELD_WIDTH),
                             text.text_field_menu,
                         );
@@ -160,8 +163,8 @@ impl SettingsApp {
 /// with its label.
 fn value(ui: &mut Ui, text: &str) {
     let row_size = vec2(ui.available_width(), CONTROL_HEIGHT);
-    ui.allocate_ui_with_layout(row_size, Layout::left_to_right(Align::Center), |ui| {
-        ui.add(Label::new(RichText::new(text).size(BODY_SIZE).color(TEXT)).wrap());
+    ui.allocate_ui_with_layout(row_size, directed_layout(ui, Layout::left_to_right(Align::Center)), |ui| {
+        text_label(ui, text, Typeface::regular(BODY_SIZE), TEXT);
     });
 }
 

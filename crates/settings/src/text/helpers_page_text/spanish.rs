@@ -23,7 +23,7 @@ pub(crate) const SPANISH: HelpersPageText = HelpersPageText {
     close: "Cerrar",
     no_key_yet: "Aún no tiene la llave",
     waiting: "En espera",
-    pairing_instruction_template: "{name} abre {address} y escribe este código. \
+    pairing_instruction_template: "\u{200e}{name} abre {address} y escribe este código. \
                                    Dura 10 minutos y solo sirve una vez. \
                                    Dáselo solo a alguien que conozcas y en quien confíes, nunca a quien te haya \
                                    llamado.",

@@ -1,17 +1,14 @@
-use std::sync::Arc;
-
 use cyrano_configuration::Language;
 use cyrano_theme::{RAISED, SECONDARY_TEXT, SURFACE, TEXT, Typeface, YELLOW, YELLOW_SELECTION};
-use eframe::egui::text::LayoutJob;
 use eframe::egui::{
-    Align, Color32, CornerRadius, CursorIcon, FontId, Frame, Galley, Id, Margin, Popup, PopupCloseBehavior, Rect,
-    RectAlign, Role, Sense, SetOpenCommand, Shadow, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2,
+    Color32, CornerRadius, CursorIcon, FontId, Frame, Id, Margin, Popup, PopupCloseBehavior, Rect, RectAlign, Role,
+    Sense, SetOpenCommand, Shadow, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2,
 };
 
 use crate::provider_options::guidance_model::benchmarked_model::BenchmarkedModel;
 use crate::settings_theme::{BODY_SIZE, CONTROL_RADIUS, DETAIL_SIZE, OUTLINE_WIDTH};
 use crate::text::ProviderOptionsText;
-use crate::widgets::focus_ring;
+use crate::widgets::{WidgetMirror, focus_ring, text_galley};
 
 /// Between the field and the menu.
 const MENU_GAP: f32 = 6.0;
@@ -99,7 +96,7 @@ fn figure_column_widths(
     language: Language,
 ) -> [f32; 3] {
     let text_width =
-        |text: &str, font_id: FontId| ui.painter().layout_no_wrap(text.to_string(), font_id, TEXT).size().x;
+        |text: &str, font_id: FontId| text_galley(ui.painter(), text, font_id, TEXT, f32::INFINITY).size().x;
     std::array::from_fn(|column| {
         let widest_figure = benchmarked_models
             .iter()
@@ -125,7 +122,8 @@ fn figures(benchmarked_model: &BenchmarkedModel, language: Language) -> [(String
     ]
 }
 
-/// The right edges of the figures' columns in a row from `left` to `right`.
+/// The right edges of the figures' columns in a row that ends at `right`, as
+/// the canvas draws it, from left to right.
 fn column_rights(right: f32, column_widths: [f32; 3]) -> [f32; 3] {
     let cost_right = right - ROW_HORIZONTAL_PADDING;
     let time_right = cost_right - column_widths[2] - COLUMN_GAP;
@@ -139,17 +137,19 @@ fn column_titles(ui: &mut Ui, width: f32, titles: &[&str; 3], column_widths: [f3
     let title_height = Typeface::line_height(DETAIL_SIZE);
     let (rect, _) =
         ui.allocate_exact_size(vec2(width, TITLE_TOP_PADDING + title_height + TITLE_BOTTOM_PADDING), Sense::hover());
+    let widget_mirror = WidgetMirror::of(ui, rect);
     for (title, column_right) in titles.iter().zip(column_rights(rect.right(), column_widths)) {
-        let galley = ui.painter().layout_no_wrap(title.to_string(), Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT);
+        let galley = text_galley(ui.painter(), title, Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT, f32::INFINITY);
         let title_top = rect.top() + TITLE_TOP_PADDING + (title_height - galley.size().y) / 2.0;
-        ui.painter().galley(pos2(column_right - galley.size().x, title_top), galley, SECONDARY_TEXT);
+        let title_top_left = pos2(column_right - galley.size().x, title_top);
+        widget_mirror.paint_galley(ui.painter(), title_top_left, galley, SECONDARY_TEXT);
     }
 }
 
-/// One model of the menu: its name, bold, and its figures, the best in
-/// yellow bold. Chosen, it has the yellow border on the yellow selection;
-/// otherwise the pointer gives it the raised fill. Returns whether it was
-/// picked.
+/// One model of the menu: its name, bold, where the window's lines start,
+/// and its figures, the best in yellow bold. Chosen, it has the yellow
+/// border on the yellow selection; otherwise the pointer gives it the raised
+/// fill. Returns whether it was picked.
 fn model_item(
     ui: &mut Ui,
     benchmarked_model: &BenchmarkedModel,
@@ -160,7 +160,7 @@ fn model_item(
 ) -> bool {
     let figures_width = column_widths.iter().sum::<f32>() + COLUMN_GAP * 3.0;
     let name_width = (width - 2.0 * ROW_HORIZONTAL_PADDING - figures_width).max(0.0);
-    let name_galley = wrapped_galley(ui, &benchmarked_model.name, Typeface::bold(BODY_SIZE), name_width);
+    let name_galley = text_galley(ui.painter(), &benchmarked_model.name, Typeface::bold(BODY_SIZE), TEXT, name_width);
     let row_height = (name_galley.size().y + 2.0 * ROW_VERTICAL_PADDING).max(ROW_MIN_HEIGHT);
     let (rect, response) = ui.allocate_exact_size(vec2(width, row_height), Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::ListBoxOption, true, chosen, &benchmarked_model.name));
@@ -176,22 +176,16 @@ fn model_item(
     };
     painter.rect(rect, CornerRadius::same(ROW_RADIUS), fill, outline, StrokeKind::Inside);
     let name_top = rect.center().y - name_galley.size().y / 2.0;
-    painter.galley(pos2(rect.left() + ROW_HORIZONTAL_PADDING, name_top), name_galley, TEXT);
+    let widget_mirror = WidgetMirror::of(ui, rect);
+    widget_mirror.paint_galley(painter, pos2(rect.left() + ROW_HORIZONTAL_PADDING, name_top), name_galley, TEXT);
     for ((figure, best), column_right) in
         figures(benchmarked_model, language).into_iter().zip(column_rights(rect.right(), column_widths))
     {
         let (font_id, colour) =
             if best { (Typeface::bold(BODY_SIZE), YELLOW) } else { (Typeface::regular(BODY_SIZE), TEXT) };
-        let galley = painter.layout_no_wrap(figure, font_id, colour);
+        let galley = text_galley(painter, &figure, font_id, colour, f32::INFINITY);
         let figure_top = rect.center().y - galley.size().y / 2.0;
-        painter.galley(pos2(column_right - galley.size().x, figure_top), galley, colour);
+        widget_mirror.paint_galley(painter, pos2(column_right - galley.size().x, figure_top), galley, colour);
     }
     response.clicked()
-}
-
-/// `text` in `font_id`, wrapped at `width`.
-fn wrapped_galley(ui: &Ui, text: &str, font_id: FontId, width: f32) -> Arc<Galley> {
-    let mut layout_job = LayoutJob::simple(text.to_string(), font_id, TEXT, width);
-    layout_job.halign = Align::LEFT;
-    ui.painter().layout_job(layout_job)
 }

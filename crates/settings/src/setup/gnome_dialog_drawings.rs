@@ -1,12 +1,13 @@
 //! Drawings of GNOME's two dialogs that the desktop portal shows, in GNOME's
 //! own light colours and words, each with the button to press ringed in
-//! yellow, so that the user knows them when they come up.
+//! yellow, so that the user knows them when they come up. GNOME runs its
+//! dialogs as their language is written, and so do the drawings.
 
 use cyrano_theme::{Typeface, YELLOW};
 use eframe::egui::{Align2, Color32, CornerRadius, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use crate::text::SetupWizardText;
-use crate::widgets::LineIcon;
+use crate::widgets::{LineIcon, WidgetMirror, paint_text, text_galley};
 
 /// GNOME's own colours for its dialogs: the dialog, its text, a list's box
 /// and lines, a secondary text, a plain button, and the accent of the
@@ -39,47 +40,50 @@ pub(crate) fn add_keyboard_shortcuts_drawing(
     (description, keys): (&str, &str),
 ) {
     let (painter, inner) = dialog(ui, setup_wizard_text.gnome_add_keyboard_shortcuts);
+    let widget_mirror = WidgetMirror::of(ui, inner);
     let list = Rect::from_center_size(
         pos2(inner.center().x, (inner.top() + inner.bottom() - BUTTON_HEIGHT) / 2.0 + TEXT_SIZE / 2.0),
         vec2(inner.width(), LIST_ROW_HEIGHT),
     );
     painter.rect(list, CornerRadius::same(6), LIST_FILL, Stroke::new(1.0, LIST_BORDER), StrokeKind::Inside);
     let font_id = Typeface::regular(TEXT_SIZE);
-    painter.text(
-        pos2(list.left() + 8.0, list.center().y),
-        Align2::LEFT_CENTER,
-        description,
-        font_id.clone(),
-        DIALOG_TEXT,
-    );
-    painter.text(pos2(list.right() - 8.0, list.center().y), Align2::RIGHT_CENTER, keys, font_id, KEY_TEXT);
-    buttons(&painter, inner, setup_wizard_text.gnome_cancel, setup_wizard_text.gnome_add);
+    let description = text_galley(&painter, description, font_id.clone(), DIALOG_TEXT, f32::INFINITY);
+    let description_top_left = pos2(list.left() + 8.0, list.center().y - description.size().y / 2.0);
+    widget_mirror.paint_galley(&painter, description_top_left, description, DIALOG_TEXT);
+    let keys = text_galley(&painter, keys, font_id, KEY_TEXT, f32::INFINITY);
+    let keys_top_left = pos2(list.right() - 8.0 - keys.size().x, list.center().y - keys.size().y / 2.0);
+    widget_mirror.paint_galley(&painter, keys_top_left, keys, KEY_TEXT);
+    buttons(&painter, widget_mirror, inner, setup_wizard_text.gnome_cancel, setup_wizard_text.gnome_add);
 }
 
 /// "Share Screen", with a screen chosen, "Remember this selection" ticked,
 /// and "Share" ringed.
 pub(crate) fn share_screen_drawing(ui: &mut Ui, setup_wizard_text: &SetupWizardText) {
     let (painter, inner) = dialog(ui, setup_wizard_text.gnome_share_screen);
+    let widget_mirror = WidgetMirror::of(ui, inner);
     let middle_top = inner.top() + TEXT_SIZE + 14.0;
     let screen = Rect::from_min_size(pos2(inner.center().x - SCREEN_SIZE[0] / 2.0, middle_top), SCREEN_SIZE.into());
     painter.rect(screen, CornerRadius::same(6), LIST_FILL, Stroke::new(2.0, ACCENT), StrokeKind::Inside);
     painter.rect_filled(screen.shrink(6.0), CornerRadius::same(2), SCREEN_FILL);
-    let remember = painter.layout_no_wrap(
-        setup_wizard_text.gnome_remember_this_selection.to_string(),
+    let remember = text_galley(
+        &painter,
+        setup_wizard_text.gnome_remember_this_selection,
         Typeface::regular(SMALL_TEXT_SIZE),
         DIALOG_TEXT,
+        f32::INFINITY,
     );
     let line_width = CHECKBOX_SIZE + 6.0 + remember.size().x;
     let line_centre_y = screen.bottom() + 8.0 + CHECKBOX_SIZE / 2.0;
-    let checkbox = Rect::from_min_size(
+    let checkbox_as_laid_out = Rect::from_min_size(
         pos2(inner.center().x - line_width / 2.0, line_centre_y - CHECKBOX_SIZE / 2.0),
         vec2(CHECKBOX_SIZE, CHECKBOX_SIZE),
     );
+    let checkbox = widget_mirror.rect(checkbox_as_laid_out);
     painter.rect_filled(checkbox, CornerRadius::same(3), ACCENT);
     LineIcon::Tick.paint(&painter, checkbox.shrink(2.0), Color32::WHITE, 4.0);
-    let remember_top_left = pos2(checkbox.right() + 6.0, line_centre_y - remember.size().y / 2.0);
-    painter.galley(remember_top_left, remember, DIALOG_TEXT);
-    buttons(&painter, inner, setup_wizard_text.gnome_cancel, setup_wizard_text.gnome_share);
+    let remember_top_left = pos2(checkbox_as_laid_out.right() + 6.0, line_centre_y - remember.size().y / 2.0);
+    widget_mirror.paint_galley(&painter, remember_top_left, remember, DIALOG_TEXT);
+    buttons(&painter, widget_mirror, inner, setup_wizard_text.gnome_cancel, setup_wizard_text.gnome_share);
 }
 
 /// Allocates the dialog across `ui`, paints it with its title, and gives its
@@ -89,23 +93,20 @@ fn dialog(ui: &mut Ui, title: &str) -> (Painter, Rect) {
     let painter = ui.painter().clone();
     painter.rect_filled(rect, CornerRadius::same(10), DIALOG_FILL);
     let inner = rect.shrink(PADDING);
-    painter.text(
-        pos2(inner.center().x, inner.top()),
-        Align2::CENTER_TOP,
-        title,
-        Typeface::bold(TEXT_SIZE),
-        DIALOG_TEXT,
-    );
+    let title_top = pos2(inner.center().x, inner.top());
+    paint_text(&painter, title_top, Align2::CENTER_TOP, title, Typeface::bold(TEXT_SIZE), DIALOG_TEXT);
     (painter, inner)
 }
 
-/// The dialog's two buttons across its bottom: `cancel`, plain, and
-/// `confirm`, suggested and ringed in yellow, as the button to press.
-fn buttons(painter: &Painter, inner: Rect, cancel: &str, confirm: &str) {
+/// The dialog's two buttons across its bottom, placed by `widget_mirror`:
+/// `cancel`, plain, and `confirm`, suggested and ringed in yellow, as the
+/// button to press.
+fn buttons(painter: &Painter, widget_mirror: WidgetMirror, inner: Rect, cancel: &str, confirm: &str) {
     let width = (inner.width() - BUTTON_GAP) / 2.0;
     let top = inner.bottom() - BUTTON_HEIGHT;
-    let cancel_rect = Rect::from_min_size(pos2(inner.left(), top), vec2(width, BUTTON_HEIGHT));
-    let confirm_rect = Rect::from_min_size(pos2(inner.right() - width, top), vec2(width, BUTTON_HEIGHT));
+    let cancel_rect = widget_mirror.rect(Rect::from_min_size(pos2(inner.left(), top), vec2(width, BUTTON_HEIGHT)));
+    let confirm_rect =
+        widget_mirror.rect(Rect::from_min_size(pos2(inner.right() - width, top), vec2(width, BUTTON_HEIGHT)));
     button(painter, cancel_rect, cancel, BUTTON_FILL, DIALOG_TEXT);
     // A ring 3 points wide, 2 points outside the button, as the canvas's
     // box shadows draw it.
@@ -116,5 +117,5 @@ fn buttons(painter: &Painter, inner: Rect, cancel: &str, confirm: &str) {
 fn button(painter: &Painter, rect: Rect, label: &str, fill: Color32, text_colour: Color32) {
     painter.rect_filled(rect, CornerRadius::same(6), fill);
     let centre: Pos2 = rect.center();
-    painter.text(centre, Align2::CENTER_CENTER, label, Typeface::bold(TEXT_SIZE), text_colour);
+    paint_text(painter, centre, Align2::CENTER_CENTER, label, Typeface::bold(TEXT_SIZE), text_colour);
 }

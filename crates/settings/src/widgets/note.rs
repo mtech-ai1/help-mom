@@ -1,9 +1,10 @@
-use cyrano_theme::OUTLINE;
-use eframe::egui::{Label, RichText, Ui};
+use cyrano_theme::{OUTLINE, Typeface};
+use eframe::egui::Ui;
 
 use crate::settings_theme::BODY_SIZE;
+use crate::widgets::text_layout::text_label;
 
 /// A sentence that explains a field, in the quieter grey.
 pub(crate) fn note(ui: &mut Ui, text: impl Into<String>) {
-    ui.add(Label::new(RichText::new(text).size(BODY_SIZE).color(OUTLINE)).wrap());
+    text_label(ui, &text.into(), Typeface::regular(BODY_SIZE), OUTLINE);
 }

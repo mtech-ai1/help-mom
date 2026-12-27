@@ -2,8 +2,9 @@ use std::ops::Range;
 
 use eframe::egui::Context;
 use eframe::egui::text::{LayoutJob, TextFormat, TextWrapping};
-use unicode_bidi::{BidiInfo, ParagraphInfo};
+use unicode_bidi::{BidiInfo, Level, ParagraphInfo};
 
+use crate::LayoutDirection;
 use crate::Typeface;
 use crate::has_right_to_left_text::has_right_to_left_text;
 use crate::line_ranges::line_ranges;
@@ -35,7 +36,11 @@ pub fn bidirectional_layout_job(
         layout_job.wrap = TextWrapping { max_width: wrap_width, max_rows, ..TextWrapping::default() };
         return layout_job;
     }
-    let bidi_info = BidiInfo::new(text, None);
+    // In a window that runs from right to left, a text with right-to-left
+    // letters is a right-to-left paragraph even when it starts with a Latin
+    // name, as the guidance model's answers about a program often do.
+    let base_level = LayoutDirection::of(context).is_right_to_left().then(Level::rtl);
+    let bidi_info = BidiInfo::new(text, base_level);
     let mut lines: Vec<(&ParagraphInfo, Range<usize>)> = Vec::new();
     for paragraph in &bidi_info.paragraphs {
         let paragraph_text = text[paragraph.range.clone()].trim_end_matches(['\n', '\r']);
@@ -145,5 +150,21 @@ mod tests {
 
         // Verify
         assert_eq!(line_count, 2);
+    }
+
+    #[test]
+    fn a_hebrew_sentence_that_starts_with_a_latin_name_ends_with_that_name_in_a_right_to_left_window() {
+        // Setup SUT
+        let context = Context::default();
+        Typeface::install(&context);
+        LayoutDirection::RightToLeft.install(&context);
+
+        // Exercise
+        let text_format = TextFormat::simple(FontId::proportional(20.0), Color32::WHITE);
+        let layout_job = bidirectional_layout_job(&context, "Chrome פתוח", text_format, f32::INFINITY, usize::MAX);
+
+        // Verify: the Hebrew piece, which the shaper writes from right to
+        // left, its space first, is left of the name.
+        assert_eq!(layout_job.text, " פתוחChrome");
     }
 }

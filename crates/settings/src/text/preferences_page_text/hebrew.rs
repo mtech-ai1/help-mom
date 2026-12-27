@@ -9,7 +9,7 @@ pub(crate) const HEBREW: PreferencesPageText = PreferencesPageText {
     shortcut_click_to_change: "לחצו כדי לשנות",
     shortcut_press_new_key: "לחצו על המקש החדש…",
     shortcut_fn_hint: "ב-MacBook, החזיקו גם את fn.",
-    shortcut_unregistered: "Cyrano לא יכול להשתמש במקש הזה, אולי כי תוכנה אחרת משתמשת בו: בחרו מקש אחר.",
+    shortcut_unregistered: "\u{200f}Cyrano לא יכול להשתמש במקש הזה, אולי כי תוכנה אחרת משתמשת בו: בחרו מקש אחר.",
     bound_shortcut_note: "אפשר לשנות אותו בהגדרות › יישומים › Cyrano",
     shortcut_mode_label: "אופן השימוש במקש",
     push_to_talk: "החזקה",

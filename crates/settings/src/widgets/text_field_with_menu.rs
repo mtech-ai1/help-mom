@@ -1,25 +1,43 @@
+use cyrano_theme::LayoutDirection;
 use eframe::egui::text::{CCursor, CCursorRange};
-use eframe::egui::{Button, PointerButton, Response, TextEdit, Ui, ViewportCommand};
+use eframe::egui::{Button, PointerButton, Response, TextBuffer, TextEdit, Ui, ViewportCommand};
 
 use crate::text::TextFieldMenuText;
-use crate::widgets::menu_style::menu_style;
+use crate::widgets::menu_items::menu_items;
+use crate::widgets::text_field_writing::TextFieldWriting;
+use crate::widgets::text_layout::widget_text;
 
-/// Shows `text_edit` with the menu that a secondary click on it opens, as on
+/// Shows the field of `text` that `make_text_edit` makes, written as
+/// `text_field_writing` says, with the menu that a secondary click on it
+/// opens, as on
 /// the system's own text fields: cut, copy, paste and select all, for a user
 /// who pastes with the mouse. egui's text fields have only the keyboard's
 /// shortcuts. Cut, copy and paste ask the window for what the shortcuts do,
 /// through the system's clipboard, and give the field back its focus, which
 /// the press on the menu took, so that the field takes what the window sends
-/// at the next frame. A field of a `password` hides its text, which can then
+/// at the next frame. A field of a password hides its text, which can then
 /// be neither cut nor copied: egui's own cut, in a password, would remove the
 /// selection without copying it.
+///
+/// Any other field lays out its text through the bidirectional layout, so
+/// that a Hebrew sentence in it reads in its order. egui places the cursor
+/// and the selection by counting letters from the left of each line, so in
+/// a line written from right to left they show on the mirrored letters: what
+/// is typed and deleted is right, where the cursor shows is not.
 pub(crate) fn text_field_with_menu(
     ui: &mut Ui,
-    text_edit: TextEdit<'_>,
-    password: bool,
+    text: &mut String,
+    make_text_edit: impl for<'text> FnOnce(&Ui, &'text mut String) -> TextEdit<'text>,
+    text_field_writing: &TextFieldWriting,
     text_field_menu_text: &TextFieldMenuText,
 ) -> Response {
-    let text_edit_output = text_edit.password(password).show(ui);
+    let password = text_field_writing.password;
+    let mut bidirectional_layouter =
+        |ui: &Ui, text: &dyn TextBuffer, wrap_width: f32| text_field_writing.galley(ui, text.as_str(), wrap_width);
+    let text_edit = text_field_writing.applied_to(make_text_edit(ui, text));
+    // egui masks a password itself.
+    let text_edit = if password { text_edit } else { text_edit.layouter(&mut bidirectional_layouter) };
+    let text_edit_output = text_edit.show(ui);
     let text_field = text_edit_output.response.response;
     let mut text_edit_state = text_edit_output.state;
     // egui's field moves its cursor where any button presses, the secondary
@@ -43,16 +61,36 @@ pub(crate) fn text_field_with_menu(
         (false, _, _) => field_cursor,
     };
     ui.data_mut(|data| data.insert_temp(menu_selection_id, menu_selection));
-    // The galley of a password is masked, one character for each of the
-    // text's.
-    let character_count = text_edit_output.galley.text().chars().count();
+    // Not the galley's: the bidirectional layout drops the spaces at a
+    // line's ends.
+    let character_count = text.chars().count();
     let can_cut_or_copy = !password && menu_selection.is_some_and(|selection| !selection.is_empty());
     text_field.context_menu(|ui| {
-        menu_style(ui);
-        let cut = ui.add_enabled(can_cut_or_copy, Button::new(text_field_menu_text.cut)).clicked();
-        let copy = ui.add_enabled(can_cut_or_copy, Button::new(text_field_menu_text.copy)).clicked();
-        let paste = ui.button(text_field_menu_text.paste).clicked();
-        let select_all = ui.add_enabled(character_count > 0, Button::new(text_field_menu_text.select_all)).clicked();
+        let labels = [
+            text_field_menu_text.cut,
+            text_field_menu_text.copy,
+            text_field_menu_text.paste,
+            text_field_menu_text.select_all,
+        ];
+        // A menu takes its width from its items, and items that start from
+        // the right take all the width that a menu may have: the menu is
+        // given the width of its widest item.
+        if LayoutDirection::of(ui.ctx()).is_right_to_left() {
+            let widest_label =
+                labels.iter().map(|label| ui.painter().layout_job(widget_text(ui, label)).size().x).fold(0.0, f32::max);
+            ui.set_max_width(widest_label + 2.0 * ui.spacing().button_padding.x);
+        }
+        let (cut, copy, paste, select_all) = menu_items(ui, |ui| {
+            let item = |ui: &mut Ui, enabled: bool, label: &str| {
+                ui.add_enabled(enabled, Button::new(widget_text(ui, label))).clicked()
+            };
+            (
+                item(ui, can_cut_or_copy, text_field_menu_text.cut),
+                item(ui, can_cut_or_copy, text_field_menu_text.copy),
+                item(ui, true, text_field_menu_text.paste),
+                item(ui, character_count > 0, text_field_menu_text.select_all),
+            )
+        });
         let whole_text = CCursorRange::two(CCursor::new(0), CCursor::new(character_count));
         let (selection, window_command) = match (cut, copy, paste, select_all) {
             (true, _, _, _) => (menu_selection, Some(ViewportCommand::RequestCut)),
@@ -77,11 +115,11 @@ mod tests {
     use eframe::egui::text::{CCursor, CCursorRange};
     use eframe::egui::text_edit::TextEditState;
     use eframe::egui::{
-        Context, Event, Id, Modifiers, OutputCommand, PointerButton, Pos2, RawInput, Rect, TextEdit, ViewportCommand,
-        ViewportId, pos2, vec2,
+        Align2, Context, Event, Id, Modifiers, OutputCommand, PointerButton, Pos2, RawInput, Rect, TextEdit, TextStyle,
+        ViewportCommand, ViewportId, pos2, vec2,
     };
 
-    use super::text_field_with_menu;
+    use super::{TextFieldWriting, text_field_with_menu};
     use cyrano_configuration::Language;
 
     use crate::text::{SettingsText, TextFieldMenuText};
@@ -142,8 +180,19 @@ mod tests {
             };
             let mut text_field_rect = Rect::NOTHING;
             let mut full_output = self.context.run_ui(raw_input, |ui| {
-                let text_edit = TextEdit::singleline(&mut self.text).id(Id::unique(TEXT_FIELD_ID));
-                let text_field = text_field_with_menu(ui, text_edit, self.password, self.text_field_menu_text);
+                let text_field_writing = TextFieldWriting {
+                    font_id: TextStyle::Body.resolve(ui.style()),
+                    align: Align2::LEFT_CENTER,
+                    multiline: false,
+                    password: self.password,
+                };
+                let text_field = text_field_with_menu(
+                    ui,
+                    &mut self.text,
+                    |_ui, text| TextEdit::singleline(text).id(Id::unique(TEXT_FIELD_ID)),
+                    &text_field_writing,
+                    self.text_field_menu_text,
+                );
                 text_field_rect = text_field.rect;
             });
             full_output.textures_delta.clear();

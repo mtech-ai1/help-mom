@@ -3,6 +3,7 @@ use eframe::egui::{Align2, Rect, Sense, Ui, Vec2};
 
 use crate::settings_theme::BODY_SIZE;
 use crate::widgets::line_icon::LineIcon;
+use crate::widgets::text_layout::paint_text;
 
 /// The design system's S status disc, in rows and lists: a filled disc with
 /// an ink icon or number.
@@ -40,7 +41,8 @@ impl StatusDisc {
             StatusDisc::Failure => LineIcon::Close.paint(painter, icon_rect, INK, ICON_LINE_WIDTH),
             StatusDisc::Attention => LineIcon::Exclamation.paint(painter, icon_rect, INK, ICON_LINE_WIDTH),
             StatusDisc::Number(number) => {
-                painter.text(rect.center(), Align2::CENTER_CENTER, number.to_string(), Typeface::bold(BODY_SIZE), INK);
+                let number = number.to_string();
+                paint_text(painter, rect.center(), Align2::CENTER_CENTER, &number, Typeface::bold(BODY_SIZE), INK);
             }
         }
     }

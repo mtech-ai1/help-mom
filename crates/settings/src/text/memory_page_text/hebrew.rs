@@ -4,7 +4,7 @@ use super::MemoryPageText;
 
 pub(crate) const HEBREW: MemoryPageText = MemoryPageText {
     title: "זיכרון",
-    description: "Cyrano זוכר לזמן קצר את הבקשות האחרונות שלכם, כדי להבין אתכם טוב יותר בפעם הבאה. הזיכרונות \
+    description: "\u{200f}Cyrano זוכר לזמן קצר את הבקשות האחרונות שלכם, כדי להבין אתכם טוב יותר בפעם הבאה. הזיכרונות \
                   נשארים במחשב הזה: רק ה-AI קורא אותם, כשאתם מבקשים ממנו עזרה.",
     memory_period_label: "לזכור למשך",
     one_day: "יום אחד",
@@ -12,9 +12,9 @@ pub(crate) const HEBREW: MemoryPageText = MemoryPageText {
     thirty_days: "30 יום",
     never: "אף פעם",
     contents_label: "מה הוא זוכר",
-    nothing_remembered: "Cyrano לא זוכר דבר.",
+    nothing_remembered: "\u{200f}Cyrano לא זוכר דבר.",
     forget_everything: "לשכוח הכול",
-    forget_question: "Cyrano ישכח את כל מה שהוא זוכר. אי אפשר לבטל את הפעולה הזו.",
+    forget_question: "\u{200f}Cyrano ישכח את כל מה שהוא זוכר. אי אפשר לבטל את הפעולה הזו.",
     confirm_forget: "כן, לשכוח הכול",
     cancel: "ביטול",
     load_problem: "לא ניתן היה לקרוא את מה ש-Cyrano זוכר.",

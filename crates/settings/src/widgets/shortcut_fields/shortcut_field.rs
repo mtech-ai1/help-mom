@@ -7,10 +7,12 @@ use eframe::egui::{
 
 use crate::settings_theme::{BODY_SIZE, CONTROL_HEIGHT, CONTROL_RADIUS, OUTLINE_WIDTH};
 use crate::text::SpecialKeyNames;
+use crate::widgets::direction::WidgetMirror;
 use crate::widgets::form_look::FormLook;
 use crate::widgets::shortcut_fields::code_name::code_name;
 #[cfg(target_os = "linux")]
 use crate::widgets::shortcut_fields::special_key_reader::SpecialKeyReader;
+use crate::widgets::text_layout::text_galley;
 
 /// What the shortcut field says beside the key.
 pub(crate) struct ShortcutFieldText<'a> {
@@ -118,7 +120,8 @@ fn record_special_key(ui: &Ui, id: Id, recording: bool, shortcut: &mut String) -
 }
 
 /// The field at `rect`, filled and outlined with `colours`, with a key cap
-/// that shows `label`, and `hint`, in its colour, beside it.
+/// that shows `label`, where the window's lines start, and `hint`, in its
+/// colour, beside it.
 pub(crate) fn paint_key_field(
     ui: &Ui,
     rect: Rect,
@@ -135,23 +138,22 @@ pub(crate) fn paint_key_field(
         Stroke::new(OUTLINE_WIDTH, outline),
         StrokeKind::Inside,
     );
-    let cap_galley = painter.layout_no_wrap(label.to_string(), Typeface::bold(BODY_SIZE), TEXT);
+    let cap_galley = text_galley(painter, label, Typeface::bold(BODY_SIZE), TEXT, f32::INFINITY);
     let cap_width = (cap_galley.size().x + 2.0 * CAP_PADDING).max(form_look.key_cap_min_width);
     let cap_height = form_look.key_cap_height;
-    let cap =
+    let widget_mirror = WidgetMirror::of(ui, rect);
+    let cap_as_laid_out =
         Rect::from_min_size(pos2(rect.left() + 8.0, rect.center().y - cap_height / 2.0), vec2(cap_width, cap_height));
+    let cap = widget_mirror.rect(cap_as_laid_out);
     // The outline, thicker at the bottom, shows around the raised face.
     painter.rect_filled(cap, CornerRadius::same(8), OUTLINE);
     let face = Rect::from_min_max(cap.min + vec2(1.0, 1.0), cap.max - vec2(1.0, 3.0));
     painter.rect_filled(face, CornerRadius::same(7), RAISED);
     painter.galley(cap.center() - cap_galley.size() / 2.0 - vec2(0.0, 1.0), cap_galley, TEXT);
     if let Some((hint, hint_colour)) = hint {
-        let hint_galley = painter.layout_no_wrap(hint.to_string(), Typeface::regular(BODY_SIZE), hint_colour);
-        painter.galley(
-            pos2(cap.right() + 12.0, rect.center().y - hint_galley.size().y / 2.0),
-            hint_galley,
-            hint_colour,
-        );
+        let hint_galley = text_galley(painter, hint, Typeface::regular(BODY_SIZE), hint_colour, f32::INFINITY);
+        let hint_top_left = pos2(cap_as_laid_out.right() + 12.0, rect.center().y - hint_galley.size().y / 2.0);
+        widget_mirror.paint_galley(painter, hint_top_left, hint_galley, hint_colour);
     }
 }
 

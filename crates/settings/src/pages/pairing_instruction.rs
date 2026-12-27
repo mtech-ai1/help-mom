@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use cyrano_theme::{SECONDARY_TEXT, TEXT, Typeface};
+use cyrano_theme::{SECONDARY_TEXT, TEXT, Typeface, bidirectional_layout_job};
 use eframe::egui::text::LayoutJob;
 use eframe::egui::{Galley, TextFormat, Ui};
 
@@ -29,15 +29,39 @@ pub(crate) fn pairing_instruction(ui: &Ui, template: &str, name: &str, wrap_widt
     };
     let address_format =
         TextFormat { font_id: Typeface::bold(BODY_SIZE), color: TEXT, line_height, ..TextFormat::default() };
-    let mut layout_job = LayoutJob::default();
-    for instruction_section in instruction_sections(template, name) {
-        match instruction_section {
-            InstructionSection::Sentence(sentence) => layout_job.append(&sentence, 0.0, sentence_format.clone()),
-            InstructionSection::Address => layout_job.append(SUPPORT_APP_ADDRESS, 0.0, address_format.clone()),
+    let instruction: String = instruction_sections(template, name)
+        .into_iter()
+        .map(|instruction_section| match instruction_section {
+            InstructionSection::Sentence(sentence) => sentence,
+            InstructionSection::Address => SUPPORT_APP_ADDRESS.to_string(),
+        })
+        .collect();
+    let sentence_layout_job = bidirectional_layout_job(ui.ctx(), &instruction, sentence_format, wrap_width, usize::MAX);
+    ui.painter().layout_job(with_address_in(sentence_layout_job, &address_format))
+}
+
+/// `sentence_layout_job` with the support app's address in `address_format`
+/// wherever it is written. The address has only left-to-right letters, so
+/// the bidirectional layout keeps it whole, in one section, at any place of
+/// a line.
+fn with_address_in(sentence_layout_job: LayoutJob, address_format: &TextFormat) -> LayoutJob {
+    let mut layout_job = LayoutJob { text: String::new(), sections: Vec::new(), ..sentence_layout_job.clone() };
+    for layout_section in &sentence_layout_job.sections {
+        let byte_range = layout_section.byte_range.start.0..layout_section.byte_range.end.0;
+        let section_text = &sentence_layout_job.text[byte_range];
+        let mut leading_space = layout_section.leading_space;
+        for (index, sentence) in section_text.split(SUPPORT_APP_ADDRESS).enumerate() {
+            if index > 0 {
+                layout_job.append(SUPPORT_APP_ADDRESS, leading_space, address_format.clone());
+                leading_space = 0.0;
+            }
+            if !sentence.is_empty() || section_text.is_empty() {
+                layout_job.append(sentence, leading_space, layout_section.format.clone());
+                leading_space = 0.0;
+            }
         }
     }
-    layout_job.wrap.max_width = wrap_width;
-    ui.painter().layout_job(layout_job)
+    layout_job
 }
 
 /// `template`'s runs, in the order its language writes them, with `name`
@@ -58,7 +82,38 @@ fn instruction_sections(template: &str, name: &str) -> Vec<InstructionSection> {
 
 #[cfg(test)]
 mod tests {
+    use eframe::egui::Context;
+
     use super::*;
+
+    #[test]
+    fn a_hebrew_instruction_keeps_the_address_whole_in_its_bold_font() {
+        // Setup SUT
+        let context = Context::default();
+        Typeface::install(&context);
+
+        // Exercise
+        let mut address_fonts = Vec::new();
+        context
+            .run_ui(Default::default(), |ui| {
+                let instruction =
+                    pairing_instruction(ui, "על {name} לפתוח את {address} ולהקליד את הקוד.", "דנה", 300.0);
+                address_fonts = instruction
+                    .job
+                    .sections
+                    .iter()
+                    .filter(|layout_section| {
+                        let byte_range = layout_section.byte_range.start.0..layout_section.byte_range.end.0;
+                        &instruction.job.text[byte_range] == SUPPORT_APP_ADDRESS
+                    })
+                    .map(|layout_section| layout_section.format.font_id.clone())
+                    .collect();
+            })
+            .drop_without_applying_deltas();
+
+        // Verify
+        assert_eq!(address_fonts, vec![Typeface::bold(BODY_SIZE)]);
+    }
 
     #[test]
     fn the_instruction_puts_the_address_where_the_template_has_it() {

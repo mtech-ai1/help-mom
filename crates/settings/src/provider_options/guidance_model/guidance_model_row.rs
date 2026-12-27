@@ -1,13 +1,12 @@
 use cyrano_configuration::{KeyedAiProvider, Language};
-use cyrano_theme::YELLOW;
-use eframe::egui::{Align, Hyperlink, Layout, Popup, Rect, RichText, SetOpenCommand, Ui, pos2};
+use eframe::egui::{Align, Layout, Popup, Rect, SetOpenCommand, Ui};
 
 use crate::provider_options::guidance_model::model_field::model_field;
 use crate::provider_options::guidance_model::model_menu::model_menu;
 use crate::provider_options::guidance_model::model_menu_benchmark::ModelMenuBenchmark;
-use crate::settings_theme::{BODY_SIZE, SETTINGS_FORM_LOOK};
+use crate::settings_theme::SETTINGS_FORM_LOOK;
 use crate::text::SettingsText;
-use crate::widgets::{form_row, note};
+use crate::widgets::{directed_layout, form_row, link, note};
 
 /// The line under the field, of its note and the link: as tall as their
 /// text, not as a control.
@@ -35,7 +34,7 @@ pub(crate) fn guidance_model_row(
     let provider_options_text = text.provider_options;
     let menu_id = ui.make_persistent_id("guidance_model_menu");
     let menu_was_open = Popup::is_id_open(ui.ctx(), menu_id);
-    let form_left = ui.cursor().left();
+    let form_x_range = ui.available_rect_before_wrap().x_range();
     form_row(ui, &SETTINGS_FORM_LOOK, provider_options_text.guidance_model_label, |ui| {
         let (field, menu_button) = model_field(
             ui,
@@ -64,7 +63,7 @@ pub(crate) fn guidance_model_row(
         model_menu(
             ui,
             menu_id,
-            Rect::from_min_max(pos2(form_left, field.rect.top()), field.rect.max),
+            Rect::from_x_y_ranges(form_x_range, field.rect.y_range()),
             menu_open_command,
             model,
             default_model,
@@ -85,11 +84,9 @@ pub(crate) fn guidance_model_row(
                 if !model_is_benchmarked {
                     note(ui, provider_options_text.not_benchmarked_note);
                 }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.add(Hyperlink::from_label_and_url(
-                        RichText::new(provider_options_text.best_model_link).size(BODY_SIZE).color(YELLOW).underline(),
-                        model_menu_benchmark.benchmarks_page_url(language),
-                    ));
+                ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
+                    let benchmarks_page_url = model_menu_benchmark.benchmarks_page_url(language);
+                    link(ui, provider_options_text.best_model_link, &benchmarks_page_url);
                 });
             });
         });
@@ -100,7 +97,7 @@ pub(crate) fn guidance_model_row(
 mod tests {
     use cyrano_theme::Typeface;
     use eframe::egui::accesskit::{Role, TreeUpdate};
-    use eframe::egui::{Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Theme, UiBuilder, vec2};
+    use eframe::egui::{Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Theme, UiBuilder, pos2, vec2};
     use serde_json::json;
 
     use super::*;

@@ -1,10 +1,11 @@
 use std::f32::consts::TAU;
 
-use cyrano_theme::{GREEN, RAISED, RED, SECONDARY_TEXT, Typeface, YELLOW};
-use eframe::egui::{Color32, Label, Painter, Pos2, RichText, Sense, Shape, Stroke, TextWrapMode, Ui, Vec2};
+use cyrano_theme::{GREEN, LayoutDirection, RAISED, RED, SECONDARY_TEXT, Typeface, YELLOW};
+use eframe::egui::{Color32, Painter, Pos2, Sense, Shape, Stroke, Ui, Vec2};
 
 use crate::settings_theme::BODY_SIZE;
 use crate::widgets::line_icon::LineIcon;
+use crate::widgets::text_layout::{one_line_label, text_label};
 
 /// The tone of a notice, which its colour and icon say, so that it is not
 /// read from the colour alone.
@@ -28,19 +29,20 @@ const SPINNER_TURN: f32 = 0.9;
 
 /// The design system's status line, under the field or button it concerns:
 /// the tone's ring icon, or the spinner, and bold text, in the tone's
-/// colour. In a layout from the right, it still reads from its own left.
+/// colour. In a layout from the end of the window's lines, it still reads
+/// from its own start: its icon is before its text.
 pub(crate) fn status_line(ui: &mut Ui, tone: StatusTone, text: &str) {
-    paint_status_line(ui, tone, text, TextWrapMode::Wrap);
+    paint_status_line(ui, tone, text, false);
 }
 
 /// The status line under a name in a row, on one line, so that it stays
 /// inside the row: cut short with an ellipsis where it does not fit, with
 /// its whole text under the pointer.
 pub(crate) fn row_status_line(ui: &mut Ui, tone: StatusTone, text: &str) {
-    paint_status_line(ui, tone, text, TextWrapMode::Truncate);
+    paint_status_line(ui, tone, text, true);
 }
 
-fn paint_status_line(ui: &mut Ui, tone: StatusTone, text: &str, wrap_mode: TextWrapMode) {
+fn paint_status_line(ui: &mut Ui, tone: StatusTone, text: &str, on_one_line: bool) {
     // As tall as its text, not as a control: a row is at least as tall as
     // the interaction size of the ui it starts in.
     ui.scope(|ui| {
@@ -64,11 +66,17 @@ fn paint_status_line(ui: &mut Ui, tone: StatusTone, text: &str, wrap_mode: TextW
                 ring_icon.paint(ui.painter(), rect, colour, 2.4);
             };
             let label = |ui: &mut Ui| {
-                ui.add(
-                    Label::new(RichText::new(text).font(Typeface::bold(BODY_SIZE)).color(colour)).wrap_mode(wrap_mode),
-                );
+                if on_one_line {
+                    one_line_label(ui, text, Typeface::bold(BODY_SIZE), colour);
+                } else {
+                    text_label(ui, text, Typeface::bold(BODY_SIZE), colour);
+                }
             };
-            if ui.layout().prefer_right_to_left() {
+            // The row runs against the window's lines in a layout that
+            // starts from their end, as the save bar's: what is added first
+            // is then last.
+            let window_runs_right_to_left = LayoutDirection::of(ui.ctx()).is_right_to_left();
+            if ui.layout().prefer_right_to_left() != window_runs_right_to_left {
                 label(ui);
                 mark(ui);
             } else {

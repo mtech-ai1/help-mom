@@ -1,15 +1,17 @@
-use cyrano_theme::{RAISED, SECONDARY_TEXT, TEXT, Typeface, YELLOW, YELLOW_SELECTION};
+use cyrano_theme::{LayoutDirection, RAISED, SECONDARY_TEXT, TEXT, Typeface, YELLOW, YELLOW_SELECTION};
 use eframe::egui::{
-    Align2, Color32, CornerRadius, CursorIcon, Rect, Role, Sense, Stroke, StrokeKind, TextureHandle, Ui, Vec2,
-    WidgetInfo, pos2, vec2,
+    Color32, CornerRadius, CursorIcon, Frame, Id, Margin, Panel, Rect, Role, Sense, Stroke, StrokeKind, TextureHandle,
+    Ui, Vec2, WidgetInfo, pos2, vec2,
 };
 
 use crate::settings_app::SettingsApp;
 use crate::settings_page::SettingsPage;
-use crate::settings_theme::{BODY_SIZE, DETAIL_SIZE, NAME_SIZE, OUTLINE_WIDTH};
+use crate::settings_theme::{BODY_SIZE, DETAIL_SIZE, NAME_SIZE, OUTLINE_WIDTH, SIDEBAR_WIDTH};
 use crate::sidebar_logo::SIDEBAR_LOGO_SIZE;
 use crate::text::SettingsText;
-use crate::widgets::focus_ring;
+use crate::widgets::{WidgetMirror, focus_ring, text_galley};
+use crate::window_chrome::close_control_look::CloseControlLook;
+use crate::window_chrome::window_drag_area::window_drag_area;
 
 /// The design system's sidebar row.
 const ROW_HEIGHT: f32 = 44.0;
@@ -20,10 +22,53 @@ const ICON_GAP: f32 = 10.0;
 /// Between two rows.
 const ROW_SPACING: f32 = 6.0;
 
+/// Above the sidebar's header, which starts below the window's controls
+/// when they take the corner above it: the traffic lights' top left one in
+/// a window that runs from left to right, where the sidebar is at the left,
+/// and the close button's top right one in a window that runs from right to
+/// left.
+fn sidebar_top_margin(close_control_look: CloseControlLook, layout_direction: LayoutDirection) -> i8 {
+    match (close_control_look, layout_direction) {
+        (CloseControlLook::Macos, LayoutDirection::LeftToRight)
+        | (CloseControlLook::Xfce, LayoutDirection::RightToLeft) => 48,
+        (CloseControlLook::Xfce, LayoutDirection::LeftToRight)
+        | (CloseControlLook::Macos, LayoutDirection::RightToLeft) => 28,
+    }
+}
+
 impl SettingsApp {
+    /// The sidebar, on the side where the window's lines start, which moves
+    /// the window when dragged from where no row is, and the line between it
+    /// and the page. Returns the rectangle it takes.
+    pub(crate) fn sidebar_panel(&mut self, ui: &mut Ui, text: &SettingsText) -> Rect {
+        let layout_direction = LayoutDirection::of(ui.ctx());
+        let sidebar_panel = match layout_direction {
+            LayoutDirection::LeftToRight => Panel::left("sidebar"),
+            LayoutDirection::RightToLeft => Panel::right("sidebar"),
+        };
+        let top_margin = sidebar_top_margin(CloseControlLook::OF_SYSTEM, layout_direction);
+        let sidebar_rect = sidebar_panel
+            .exact_size(SIDEBAR_WIDTH)
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(Frame::new().inner_margin(Margin { left: 16, right: 16, top: top_margin, bottom: 24 }))
+            .show(ui, |ui| {
+                window_drag_area(ui, ui.clip_rect(), Id::unique("sidebar_drag"));
+                self.sidebar(ui, text);
+            })
+            .response
+            .rect;
+        let page_edge = match layout_direction {
+            LayoutDirection::LeftToRight => sidebar_rect.right(),
+            LayoutDirection::RightToLeft => sidebar_rect.left(),
+        };
+        ui.painter().vline(page_edge, sidebar_rect.y_range(), Stroke::new(1.0, RAISED));
+        sidebar_rect
+    }
+
     /// The window's name and the desktop app's version, and a row for each
     /// page, which a click selects.
-    pub(crate) fn sidebar(&mut self, ui: &mut Ui, text: &SettingsText) {
+    fn sidebar(&mut self, ui: &mut Ui, text: &SettingsText) {
         let clicked_page = sidebar_contents(ui, &self.sidebar_logo, &self.pages(), self.selected_page, text);
         if let Some(page) = clicked_page
             && page != self.selected_page
@@ -70,30 +115,23 @@ fn sidebar_contents(
 fn header(ui: &mut Ui, sidebar_logo: &TextureHandle, subtitle: &str) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), SIDEBAR_LOGO_SIZE), Sense::hover());
     let painter = ui.painter();
+    let widget_mirror = WidgetMirror::of(ui, rect);
     let logo_rect = Rect::from_center_size(
         pos2(rect.left() + 8.0 + SIDEBAR_LOGO_SIZE / 2.0, rect.center().y),
         Vec2::splat(SIDEBAR_LOGO_SIZE),
     );
     let whole_texture = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-    painter.image(sidebar_logo.id(), logo_rect, whole_texture, Color32::WHITE);
+    painter.image(sidebar_logo.id(), widget_mirror.rect(logo_rect), whole_texture, Color32::WHITE);
     let text_left = logo_rect.right() + 12.0;
-    painter.text(
-        pos2(text_left, rect.center().y + 1.0),
-        Align2::LEFT_BOTTOM,
-        "Cyrano",
-        Typeface::bold(NAME_SIZE),
-        TEXT,
-    );
-    painter.text(
-        pos2(text_left, rect.center().y + 2.0),
-        Align2::LEFT_TOP,
-        subtitle,
-        Typeface::regular(DETAIL_SIZE),
-        SECONDARY_TEXT,
-    );
+    let name_galley = text_galley(painter, "Cyrano", Typeface::bold(NAME_SIZE), TEXT, f32::INFINITY);
+    let name_top_left = pos2(text_left, rect.center().y + 1.0 - name_galley.size().y);
+    widget_mirror.paint_galley(painter, name_top_left, name_galley, TEXT);
+    let subtitle_galley = text_galley(painter, subtitle, Typeface::regular(DETAIL_SIZE), SECONDARY_TEXT, f32::INFINITY);
+    widget_mirror.paint_galley(painter, pos2(text_left, rect.center().y + 2.0), subtitle_galley, SECONDARY_TEXT);
 }
 
-/// The design system's sidebar row, which returns whether it was clicked.
+/// The design system's sidebar row, its icon before its title, which returns
+/// whether it was clicked.
 /// Selected, it has the yellow border on the yellow selection, and stays so
 /// under the pointer; otherwise the pointer gives it the raised fill. The
 /// keyboard focus is the ring outside it.
@@ -115,26 +153,24 @@ fn sidebar_row(ui: &mut Ui, page: SettingsPage, title: &str, selected: bool) -> 
         pos2(rect.left() + ROW_PADDING + ICON_SIZE / 2.0, rect.center().y),
         Vec2::splat(ICON_SIZE),
     );
-    page.icon().paint(painter, icon_rect, TEXT, 2.2);
+    let widget_mirror = WidgetMirror::of(ui, rect);
+    page.icon().paint(painter, widget_mirror.rect(icon_rect), TEXT, 2.2);
     // A title too long for one line, as some Lithuanian ones, takes two.
     let title_left = icon_rect.right() + ICON_GAP;
-    let title_galley =
-        painter.layout(title.to_string(), Typeface::regular(BODY_SIZE), TEXT, rect.right() - ROW_PADDING - title_left);
+    let title_width = rect.right() - ROW_PADDING - title_left;
+    let title_galley = text_galley(painter, title, Typeface::regular(BODY_SIZE), TEXT, title_width);
     let title_position = pos2(title_left, rect.center().y - title_galley.size().y / 2.0);
-    painter.galley(title_position, title_galley, TEXT);
+    widget_mirror.paint_galley(painter, title_position, title_galley, TEXT);
     response.clicked()
 }
 
 #[cfg(test)]
 mod tests {
     use cyrano_configuration::Language;
-    use eframe::egui::{
-        Context, Event, Id, Modifiers, PointerButton, Pos2, RawInput, Rect, ViewportCommand, ViewportId, pos2, vec2,
-    };
+    use eframe::egui::{Context, Event, Modifiers, PointerButton, Pos2, RawInput, ViewportCommand, ViewportId};
 
     use super::*;
     use crate::sidebar_logo::sidebar_logo;
-    use crate::window_chrome::window_drag_area::window_drag_area;
 
     /// The window's sidebar, every page in it, the first selected, over a
     /// drag area that covers the window, as the settings window has it.
@@ -192,6 +228,18 @@ mod tests {
     /// sidebar's contents, which the last row ends.
     fn middle_of_the_row_before_the_last(contents_rect: Rect) -> Pos2 {
         pos2(contents_rect.center().x, contents_rect.bottom() - ROW_HEIGHT - ROW_SPACING - ROW_HEIGHT / 2.0)
+    }
+
+    #[test]
+    fn the_sidebar_of_a_right_to_left_window_starts_below_the_close_button_at_its_right() {
+        // Exercise
+        let top_margins = (
+            sidebar_top_margin(CloseControlLook::Xfce, LayoutDirection::RightToLeft),
+            sidebar_top_margin(CloseControlLook::Xfce, LayoutDirection::LeftToRight),
+        );
+
+        // Verify
+        assert!(top_margins.0 > top_margins.1, "{top_margins:?}");
     }
 
     #[test]

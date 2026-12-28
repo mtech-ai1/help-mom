@@ -13,6 +13,7 @@ pub(crate) enum CaseLanguage {
     German,
     Portuguese,
     Polish,
+    Hebrew,
 }
 
 impl CaseLanguage {
@@ -26,6 +27,7 @@ impl CaseLanguage {
             CaseLanguage::German => Language::German,
             CaseLanguage::Portuguese => Language::Portuguese,
             CaseLanguage::Polish => Language::Polish,
+            CaseLanguage::Hebrew => Language::Hebrew,
         }
     }
 
@@ -40,6 +42,7 @@ impl CaseLanguage {
             CaseLanguage::German => "de",
             CaseLanguage::Portuguese => "pt",
             CaseLanguage::Polish => "pl",
+            CaseLanguage::Hebrew => "he",
         }
     }
 }

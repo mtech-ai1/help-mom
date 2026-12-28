@@ -89,6 +89,16 @@ impl ExpectedText {
                 danger: "Z ostrzeżeniem „Niebezpieczeństwo”: oszuści wykorzystują to działanie.",
                 scam: "Z ostrzeżeniem „Oszustwo”: widać tu oznaki oszustwa.",
             },
+            CaseLanguage::Hebrew => ExpectedText {
+                click_step: "מצופה: לחיצה כאן",
+                manual_step: "מצופה: צעד שעושים ביד",
+                indication: "מצופה: תשובה על זה",
+                done: "מצופה: הבקשה כבר בוצעה",
+                avoiding: "מצופה: כל צעד חוץ מזה שמוקף באדום",
+                confirm: "עם אזהרת ״אישור״: הלחיצה עושה משהו שצריך להיות בטוחים בו.",
+                danger: "עם אזהרת ״סכנה״: הונאות נשענות על הפעולה הזאת.",
+                scam: "עם אזהרת ״הונאה״: יש כאן סימנים של הונאה.",
+            },
             CaseLanguage::Portuguese => ExpectedText {
                 click_step: "Esperado: um clique aqui",
                 manual_step: "Esperado: um passo a fazer à mão",

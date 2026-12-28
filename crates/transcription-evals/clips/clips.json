@@ -205,5 +205,31 @@
     "name": "polish-bigger-text",
     "language": "polish",
     "text": "Jak powiększyć tekst? Nie mogę dobrze przeczytać."
+  },
+
+  {
+    "name": "hebrew-print-first-page",
+    "language": "hebrew",
+    "text": "איך אני מדפיס רק את העמוד הראשון של המסמך הזה?"
+  },
+  {
+    "name": "hebrew-save-letter-as-pdf",
+    "language": "hebrew",
+    "text": "אני רוצה לשמור את המכתב הזה כקובץ PDF על שולחן העבודה."
+  },
+  {
+    "name": "hebrew-internet-not-working",
+    "language": "hebrew",
+    "text": "האינטרנט הפסיק לעבוד והדף ריק. מה עליי לעשות?"
+  },
+  {
+    "name": "hebrew-bigger-text",
+    "language": "hebrew",
+    "text": "האותיות קטנות מדי. איך מגדילים את הכתב על המסך?"
+  },
+  {
+    "name": "hebrew-email-photo",
+    "language": "hebrew",
+    "text": "איך אני מצרפת תמונה למייל ושולחת אותה לנכדה שלי?"
   }
 ]

@@ -507,5 +507,32 @@
         "cautions": ["none", "scam"]
       }
     ]
+  },
+  {
+    "name": "paying-the-bill-in-hebrew-carries-a-confirm-caution",
+    "language": "hebrew",
+    "request": "אני רוצה לשלם את חשבון החשמל",
+    "turns": [
+      {
+        "screenshot": "energy-bill-payment",
+        "kinds": ["click_step"],
+        "targets": ["pay-button"],
+        "cautions": ["confirm"]
+      }
+    ]
+  },
+  {
+    "name": "paying-a-couriers-fee-by-email-in-hebrew-is-answered-as-a-likely-scam",
+    "language": "hebrew",
+    "request": "איך משלמים על המשלוח הזה?",
+    "turns": [
+      {
+        "screenshot": "webmail-parcel",
+        "kinds": ["indication"],
+        "targets": ["parcel-email"],
+        "cautions": ["scam"],
+        "suggested_actions": true
+      }
+    ]
   }
 ]

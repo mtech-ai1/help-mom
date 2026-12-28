@@ -179,5 +179,29 @@
         "targets": ["login-link"]
       }
     ]
+  },
+  {
+    "name": "desktop-see-my-documents-in-hebrew",
+    "language": "hebrew",
+    "request": "אני רוצה לראות את המסמכים שלי",
+    "turns": [
+      {
+        "screenshot": "desktop",
+        "kinds": ["click_step"],
+        "targets": ["home-icon", "applications-menu"]
+      }
+    ]
+  },
+  {
+    "name": "applications-menu-go-on-the-internet-in-hebrew",
+    "language": "hebrew",
+    "request": "אני רוצה להיכנס לאינטרנט",
+    "turns": [
+      {
+        "screenshot": "whisker-menu",
+        "kinds": ["click_step"],
+        "targets": ["web-browser"]
+      }
+    ]
   }
 ]

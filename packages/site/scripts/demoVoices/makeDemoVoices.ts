@@ -35,6 +35,7 @@ const LANGUAGE_NAMES: Record<(typeof languages)[number], string> = {
   lt: "Lithuanian",
   pl: "Polish",
   pt: "European Portuguese",
+  he: "Hebrew",
 };
 
 const site = new URL("../../", import.meta.url);

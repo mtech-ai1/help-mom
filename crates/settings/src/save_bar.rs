@@ -3,16 +3,16 @@ use eframe::egui::{Align, Layout, Ui};
 use crate::save_outcome::SaveOutcome;
 use crate::settings_app::SettingsApp;
 use crate::text::SettingsText;
-use crate::widgets::{ButtonLook, StatusTone, main_button, status_line};
+use crate::widgets::{ButtonLook, StatusTone, directed_layout, main_button, status_line};
 
 impl SettingsApp {
-    /// At the right, the Save button, enabled when the form has changes, and
-    /// before it what there is to save, or what the last save did. A
-    /// configuration that could not be read counts as a change, since saving
-    /// is what replaces it.
+    /// Where the window's lines end, the Save button, enabled when the form
+    /// has changes, and before it what there is to save, or what the last
+    /// save did. A configuration that could not be read counts as a change,
+    /// since saving is what replaces it.
     pub(crate) fn save_bar(&mut self, ui: &mut Ui, text: &SettingsText) {
         let has_changes = self.form != self.saved_form || self.configuration_load_failed;
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 18.0;
             if main_button(ui, text.save, ButtonLook::Primary, has_changes).clicked() {
                 self.save();

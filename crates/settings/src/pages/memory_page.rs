@@ -2,13 +2,14 @@ use std::time::SystemTime;
 
 use cyrano_configuration::MemoryPeriod;
 use cyrano_memory::RememberedAiSupportSession;
-use cyrano_theme::{INK, RAISED, SECONDARY_TEXT, TEXT};
-use eframe::egui::{CornerRadius, Frame, Label, Margin, RichText, ScrollArea, Stroke, Ui};
+use cyrano_theme::{INK, RAISED, SECONDARY_TEXT, TEXT, Typeface, bidirectional_layout_job, has_right_to_left_text};
+use eframe::egui::text::TextFormat;
+use eframe::egui::{CornerRadius, Frame, Label, Margin, ScrollArea, Stroke, Ui};
 
 use crate::settings_app::SettingsApp;
 use crate::settings_theme::{CONTROL_RADIUS, OUTLINE_WIDTH, SETTINGS_FORM_LOOK};
 use crate::text::{MemoryPageText, SettingsText};
-use crate::widgets::{ButtonLook, TileLook, choice_tiles, form_row, settings_button};
+use crate::widgets::{ButtonLook, TileLook, choice_tiles, form_row, settings_button, text_label};
 
 const MEMORY_PERIOD_TILE_LOOK: TileLook = TileLook { bold: false, radio_button: false, centred: true };
 /// What the memory holds: a box as tall as the canvas draws it, which holds
@@ -47,7 +48,7 @@ impl SettingsApp {
             let contents = self.memory_contents(memory_text);
             contents_box(ui, &contents);
             if self.memory.asking_to_forget {
-                ui.add(Label::new(RichText::new(memory_text.forget_question).size(QUESTION_SIZE).color(TEXT)).wrap());
+                text_label(ui, memory_text.forget_question, Typeface::regular(QUESTION_SIZE), TEXT);
                 ui.horizontal(|ui| {
                     if settings_button(ui, memory_text.confirm_forget, ButtonLook::Danger, true).clicked() {
                         self.memory.forget_everything();
@@ -98,12 +99,28 @@ fn remembered_ai_support_session_text(
     }
     let (opening_quote, closing_quote) = memory_text.request_quotes;
     lines.extend(
-        remembered_ai_support_session.requests.iter().map(|request| format!("{opening_quote}{request}{closing_quote}")),
+        remembered_ai_support_session
+            .requests
+            .iter()
+            .map(|request| format!("{}{opening_quote}{request}{closing_quote}", direction_mark(request))),
     );
     if let Some(session_summary) = &remembered_ai_support_session.session_summary {
         lines.push(session_summary.split_whitespace().collect::<Vec<&str>>().join(" "));
     }
     lines.join("\n")
+}
+
+/// The mark that makes a line run the way `request` is written, whichever way
+/// the quotation mark before it is: Hebrew's is a right-to-left letter, and
+/// would turn a request in English around. It is Unicode's left-to-right or
+/// right-to-left mark, which no font draws; none for a request without a
+/// letter.
+fn direction_mark(request: &str) -> &'static str {
+    match request.chars().find(|character| character.is_alphabetic()) {
+        Some(first_letter) if has_right_to_left_text(first_letter.encode_utf8(&mut [0; 4])) => "\u{200f}",
+        Some(_) => "\u{200e}",
+        None => "",
+    }
 }
 
 /// The box that shows `paragraphs`, read only: darker than a field, as text
@@ -120,16 +137,24 @@ fn contents_box(ui: &mut Ui, paragraphs: &[String]) {
             ui.set_height(inner_height);
             ScrollArea::vertical().max_height(inner_height).auto_shrink([false, false]).show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = PARAGRAPH_SPACING;
+                let text_format = TextFormat {
+                    line_height: Some(CONTENTS_LINE_HEIGHT),
+                    // As egui sets a label's text in its line.
+                    valign: ui.text_valign(),
+                    ..TextFormat::simple(Typeface::regular(CONTENTS_TEXT_SIZE), SECONDARY_TEXT)
+                };
                 for paragraph in paragraphs {
-                    ui.add(
-                        Label::new(
-                            RichText::new(paragraph)
-                                .size(CONTENTS_TEXT_SIZE)
-                                .line_height(Some(CONTENTS_LINE_HEIGHT))
-                                .color(SECONDARY_TEXT),
-                        )
-                        .wrap(),
+                    // What the user asked is in their own language, whatever
+                    // the window's: each line reads the way its own letters
+                    // do.
+                    let layout_job = bidirectional_layout_job(
+                        ui.ctx(),
+                        paragraph,
+                        text_format.clone(),
+                        ui.available_width(),
+                        usize::MAX,
                     );
+                    ui.add(Label::new(layout_job).wrap());
                 }
             });
         });
@@ -174,8 +199,53 @@ mod tests {
         // Verify
         assert_eq!(
             text,
-            "3 hours ago · Done\n“I want to print the bill”\n“And in colour?”\nIn Preview you printed the November bill."
+            "3 hours ago · Done\n\u{200e}“I want to print the bill”\n\u{200e}“And in colour?”\nIn Preview you printed the \
+             November bill."
         );
+    }
+
+    #[test]
+    fn a_request_in_english_between_hebrew_quotation_marks_runs_from_left_to_right() {
+        // Setup SUT
+        let read_at = SystemTime::now();
+        let remembered_ai_support_session = RememberedAiSupportSession {
+            started_at: read_at - Duration::from_secs(3 * 60 * 60),
+            requests: vec!["How do I print?".to_string()],
+            ending: None,
+            session_summary: None,
+        };
+
+        // Exercise
+        let text = remembered_ai_support_session_text(
+            &remembered_ai_support_session,
+            read_at,
+            SettingsText::of(Language::Hebrew).memory,
+        );
+
+        // Verify
+        assert_eq!(text.lines().nth(1), Some("\u{200e}״How do I print?״"));
+    }
+
+    #[test]
+    fn a_request_in_hebrew_between_english_quotation_marks_runs_from_right_to_left() {
+        // Setup SUT
+        let read_at = SystemTime::now();
+        let remembered_ai_support_session = RememberedAiSupportSession {
+            started_at: read_at - Duration::from_secs(3 * 60 * 60),
+            requests: vec!["איך מדפיסים?".to_string()],
+            ending: None,
+            session_summary: None,
+        };
+
+        // Exercise
+        let text = remembered_ai_support_session_text(
+            &remembered_ai_support_session,
+            read_at,
+            SettingsText::of(Language::English).memory,
+        );
+
+        // Verify
+        assert_eq!(text.lines().nth(1), Some("\u{200f}“איך מדפיסים?”"));
     }
 
     #[test]

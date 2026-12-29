@@ -6,6 +6,7 @@ use eframe::egui::{
 use crate::settings_theme::{OUTLINE_WIDTH, SMALL_HEIGHT, SMALL_RADIUS};
 use crate::widgets::focus_ring::focus_ring;
 use crate::widgets::line_icon::LineIcon;
+use crate::widgets::text_layout::hover_text;
 
 /// The design system's S icon button's icon.
 const ICON_SIZE: f32 = 20.0;
@@ -25,7 +26,7 @@ pub(crate) enum IconButtonLook {
 pub(crate) fn icon_button(ui: &mut Ui, icon: LineIcon, icon_button_look: IconButtonLook, label: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(SMALL_HEIGHT), Sense::click());
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
-    let response = response.on_hover_cursor(CursorIcon::PointingHand).on_hover_text(label);
+    let response = hover_text(response.on_hover_cursor(CursorIcon::PointingHand), label);
     let (outline, icon_colour) = match icon_button_look {
         IconButtonLook::Neutral => (OUTLINE, TEXT),
         IconButtonLook::Danger => (RED, RED),

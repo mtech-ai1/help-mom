@@ -4,8 +4,8 @@
 
 # The language the user sees and hears: it (Italian), en (English), lt
 # (Lithuanian), es (Spanish), fr (French), de (German), pt (European
-# Portuguese), pl (Polish), or auto (default): the system's language when it is
-# one of these, else English.
+# Portuguese), pl (Polish), he (Hebrew), or auto (default): the system's language
+# when it is one of these, else English.
 language = "auto"
 
 # The user's own instructions, which the guidance model receives at the start

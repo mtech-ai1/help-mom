@@ -2,7 +2,7 @@ use cyrano_theme::{SECONDARY_TEXT, Typeface};
 use eframe::egui::Painter;
 
 use crate::panel::indication::paint_paging_row::PAGING_ROW_HEIGHT;
-use crate::panel::panel_painter::panel_layout_job;
+use crate::panel::panel_layout_job::panel_layout_job;
 use crate::theme::TEXT_SIZE;
 
 /// The sentences' ends: a page ends after one when it can.
@@ -24,7 +24,8 @@ pub(crate) struct DetailPages {
 /// does, or at its last line when a sentence runs past it.
 pub(crate) fn detail_pages(painter: &Painter, detail: &str, text_width: f32, room: f32) -> DetailPages {
     let layout = |text: &str| {
-        painter.layout_job(panel_layout_job(text, Typeface::regular(TEXT_SIZE), SECONDARY_TEXT, text_width))
+        let font_id = Typeface::regular(TEXT_SIZE);
+        painter.layout_job(panel_layout_job(painter.ctx(), text, font_id, SECONDARY_TEXT, text_width, usize::MAX))
     };
     let detail_galley = layout(detail);
     if detail_galley.size().y <= room {

@@ -2,7 +2,7 @@ use eframe::egui::{Align, Layout, Ui, vec2};
 
 use crate::settings_theme::{CONTROL_HEIGHT, SETTINGS_FORM_LOOK};
 use crate::text::ProviderOptionsText;
-use crate::widgets::{choice_field, form_row};
+use crate::widgets::{choice_field, directed_layout, form_row};
 
 /// Between the menu and the button beside it.
 const BUTTON_GAP: f32 = 12.0;
@@ -21,7 +21,8 @@ pub(crate) fn voice_row<Voice: Copy + Default + PartialEq>(
 ) {
     form_row(ui, &SETTINGS_FORM_LOOK, provider_options_text.voice_label, |ui| {
         let row_size = vec2(ui.available_width(), CONTROL_HEIGHT);
-        ui.allocate_ui_with_layout(row_size, Layout::right_to_left(Align::Center), |ui| {
+        let row_layout = directed_layout(ui, Layout::right_to_left(Align::Center));
+        ui.allocate_ui_with_layout(row_size, row_layout, |ui| {
             ui.spacing_mut().item_spacing.x = BUTTON_GAP;
             add_listen_button(ui);
             choice_field(ui, "voice", voice, saved_voice, all, |listed_voice| {

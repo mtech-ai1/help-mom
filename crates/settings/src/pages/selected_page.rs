@@ -1,12 +1,12 @@
 use cyrano_configuration::Language;
-use cyrano_theme::{SECONDARY_TEXT, SURFACE, TEXT};
-use eframe::egui::{CornerRadius, Frame, Label, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use cyrano_theme::{SECONDARY_TEXT, SURFACE, TEXT, Typeface};
+use eframe::egui::{CornerRadius, Frame, Margin, Sense, Stroke, Ui, Vec2};
 
 use crate::settings_app::SettingsApp;
 use crate::settings_page::SettingsPage;
 use crate::settings_theme::{BODY_SIZE, OUTLINE_WIDTH, ROW_GAP, ROW_RADIUS};
 use crate::text::SettingsText;
-use crate::widgets::{LineIcon, StatusTone, tone_colour};
+use crate::widgets::{LineIcon, StatusTone, text_label, tone_colour};
 
 /// Between the title and the sentence under it, and that sentence's widest
 /// line.
@@ -24,7 +24,7 @@ impl SettingsApp {
             ui.add_space(DESCRIPTION_GAP);
             ui.scope(|ui| {
                 ui.set_max_width(DESCRIPTION_WIDTH);
-                ui.add(Label::new(RichText::new(description).size(BODY_SIZE).color(SECONDARY_TEXT)).wrap());
+                text_label(ui, description, Typeface::regular(BODY_SIZE), SECONDARY_TEXT);
             });
         }
         ui.add_space(24.0);
@@ -109,7 +109,7 @@ fn framed_message(ui: &mut Ui, tone: StatusTone, text: &str) {
                 ui.spacing_mut().item_spacing.x = MESSAGE_ICON_GAP;
                 let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(MESSAGE_ICON_SIZE), Sense::hover());
                 icon.paint(ui.painter(), icon_rect, colour, 2.2);
-                ui.add(Label::new(RichText::new(text).size(BODY_SIZE).color(TEXT)).wrap());
+                text_label(ui, text, Typeface::regular(BODY_SIZE), TEXT);
             });
         });
 }

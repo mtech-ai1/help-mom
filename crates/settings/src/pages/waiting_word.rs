@@ -5,6 +5,7 @@ use cyrano_theme::{Typeface, YELLOW};
 use eframe::egui::{Color32, Galley, Sense, Ui};
 
 use crate::settings_theme::BODY_SIZE;
+use crate::widgets::text_galley;
 
 /// The pale band of the sweep that crosses the word.
 const GLOW: Color32 = Color32::from_rgb(0xFF, 0xF6, 0xCC);
@@ -30,7 +31,7 @@ enum SweepPhase {
 /// the frames that the sweep needs, and only those.
 pub(crate) fn waiting_word(ui: &mut Ui, text: &str) {
     let sweep_phase = sweep_phase(ui.input(|input| input.time));
-    let galley = ui.painter().layout_no_wrap(text.to_string(), Typeface::bold(BODY_SIZE), YELLOW);
+    let galley = text_galley(ui.painter(), text, Typeface::bold(BODY_SIZE), YELLOW, f32::INFINITY);
     let (rect, _) = ui.allocate_exact_size(galley.size(), Sense::hover());
     let galley = match sweep_phase {
         SweepPhase::Crossing { band_centre } => {

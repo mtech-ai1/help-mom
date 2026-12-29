@@ -124,6 +124,7 @@ fn setup(speech_model: &str, voice: &str, language: Language) -> Value {
         Language::German => "German",
         Language::Portuguese => "Portuguese",
         Language::Polish => "Polish",
+        Language::Hebrew => "Hebrew",
     };
     json!({ "setup": {
         "model": format!("models/{speech_model}"),

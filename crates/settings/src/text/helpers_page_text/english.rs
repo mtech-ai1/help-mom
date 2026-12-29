@@ -21,7 +21,7 @@ pub(crate) const ENGLISH: HelpersPageText = HelpersPageText {
     close: "Close",
     no_key_yet: "Doesn’t have the key yet",
     waiting: "Waiting",
-    pairing_instruction_template: "{name} opens {address} and types this code. \
+    pairing_instruction_template: "\u{200e}{name} opens {address} and types this code. \
                                    It lasts 10 minutes and works only once. \
                                    Give it only to someone you know and trust, never to someone who called you.",
     key_received: "Has received the key",

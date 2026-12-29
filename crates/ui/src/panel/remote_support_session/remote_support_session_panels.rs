@@ -1,13 +1,14 @@
 use std::sync::Arc;
 
 use cyrano_ai_support_session::{Helper, HelperVoice, RemoteSupportSessionPhase};
-use cyrano_theme::{Portrait, SECONDARY_TEXT, TEXT, Typeface};
-use eframe::egui::text::{LayoutJob, TextFormat, TextWrapping};
+use cyrano_theme::{Portrait, SECONDARY_TEXT, TEXT, Typeface, bidirectional_layout_job};
+use eframe::egui::text::TextFormat;
 use eframe::egui::{Galley, Painter, Rect, pos2, vec2};
 
 use crate::panel::badge::Badge;
 use crate::panel::heading::Heading;
 use crate::panel::icon::Icon;
+use crate::panel::panel_layout_job::layout_panel_label;
 use crate::panel::panel_painter::PanelPainter;
 use crate::panel::remote_support_session::paint_helper_call_panel::PORTRAIT_GAP;
 use crate::panel::remote_support_session::paint_voice_meter::{
@@ -132,9 +133,13 @@ fn paint_connected(
     let sound_width = if helper_voice.microphone_on { VOICE_METER_WIDTH } else { MICROPHONE_OFF_SIZE };
     // One line, cut short, as in the settings window's rows: the panel keeps
     // its height.
-    let mut name_layout_job =
-        LayoutJob::single_section(helper.name.clone(), TextFormat::simple(Typeface::bold(NAME_SIZE), TEXT));
-    name_layout_job.wrap = TextWrapping::truncate_at_width(text_width - SOUND_GAP - sound_width);
+    let name_layout_job = bidirectional_layout_job(
+        painter.ctx(),
+        &helper.name,
+        TextFormat::simple(Typeface::bold(NAME_SIZE), TEXT),
+        text_width - SOUND_GAP - sound_width,
+        1,
+    );
     let name_galley = painter.layout_job(name_layout_job);
     let sees_screen_galley = one_line(&painter, remote_support_session_text.sees_screen, text_width);
     // The name's line is as tall as the voice meter's box, at least.
@@ -159,10 +164,10 @@ fn paint_connected(
 /// `text` on one line within `width`: in the panel's secondary size, or
 /// smaller where a language's words are longer.
 fn one_line(painter: &Painter, text: &str, width: f32) -> Arc<Galley> {
-    let galley = painter.layout_no_wrap(text.to_string(), Typeface::regular(SEES_SCREEN_SIZE), SECONDARY_TEXT);
+    let galley = layout_panel_label(painter, text, Typeface::regular(SEES_SCREEN_SIZE), SECONDARY_TEXT);
     if galley.size().x <= width {
         return galley;
     }
     let fitting_size = (SEES_SCREEN_SIZE * width / galley.size().x).floor();
-    painter.layout_no_wrap(text.to_string(), Typeface::regular(fitting_size), SECONDARY_TEXT)
+    layout_panel_label(painter, text, Typeface::regular(fitting_size), SECONDARY_TEXT)
 }

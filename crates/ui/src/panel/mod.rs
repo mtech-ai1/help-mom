@@ -14,9 +14,11 @@ mod paint_rotating_line;
 mod paint_transcript_quote;
 mod paint_voice_wave;
 mod panel_button;
+mod panel_layout_job;
 mod panel_painter;
 mod pills;
 mod remote_support_session;
+mod right_to_left;
 mod step_panels;
 mod tail_shapes;
 

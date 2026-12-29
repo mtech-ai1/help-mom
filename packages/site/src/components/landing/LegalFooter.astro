@@ -1,0 +1,33 @@
+---
+// The notices that a site selling in Israel shows under every landing page,
+// over the footer's bar: who the business is, the accessibility statement,
+// how to cancel, and what happens to the details of who writes in. Their
+// texts are the offer's, which the developer and a lawyer have still to
+// confirm.
+import type Offer from "../../offer/Offer.ts";
+
+interface Props {
+  /** The offer's legal notices, its placeholders already filled. */
+  legal: Offer["legal"];
+}
+
+const { legal } = Astro.props;
+const notices = [
+  { id: "business-details", ...legal.businessDetails },
+  { id: "accessibility", ...legal.accessibility },
+  { id: "cancellation", ...legal.cancellation },
+  { id: "contact-consent", ...legal.contactConsent },
+];
+---
+
+<section class="legal-footer" aria-labelledby="legal-footer-heading">
+  <h2 id="legal-footer-heading">{legal.heading}</h2>
+  <dl>
+    {notices.map((notice) => (
+      <div id={notice.id}>
+        <dt>{notice.title}</dt>
+        <dd>{notice.text}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

@@ -155,7 +155,7 @@
 .other-languages-list {
   position: absolute;
   z-index: 1;
-  left: 0;
+  inset-inline-start: 0;
   bottom: calc(100% + 0.5em);
   width: max-content;
   max-width: min(18em, 100%);
@@ -202,7 +202,7 @@
     position-anchor: --other-languages;
     position-area: top;
     justify-self: anchor-center;
-    left: auto;
+    inset-inline-start: auto;
     bottom: auto;
     margin: 0 var(--page-padding) 0.5em;
     max-width: min(18em, calc(100vw - 2 * var(--page-padding)));
@@ -216,7 +216,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 0.25em;
+  margin-inline-start: 0.25em;
   padding: 0.25em;
   border: 0;
   border-radius: 0.4em;
@@ -559,7 +559,8 @@
   min-width: 0;
   padding: 0 0.8em;
   border: 0;
-  border-radius: 14px 0 0 14px;
+  border-start-start-radius: 14px;
+  border-end-start-radius: 14px;
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -586,10 +587,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: -2px -2px -2px 0;
+  margin-block: -2px;
+  margin-inline: 0 -2px;
   padding: 0;
   border: 0;
-  border-radius: 0 16px 16px 0;
+  border-start-end-radius: 16px;
+  border-end-end-radius: 16px;
   background: var(--ink);
   color: var(--on-ink);
   cursor: pointer;

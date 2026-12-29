@@ -88,6 +88,9 @@ cyrano-relay-client = { path = "crates/relay-client" }
 # With the clipboard, through which the settings window's text fields copy and
 # paste, and the links, through which its hyperlinks open in the browser.
 eframe = { version = "0.38", default-features = false, features = ["glow", "wgpu", "default_fonts", "clipboard", "links", "x11", "wayland"] }
+# The Unicode bidirectional algorithm, with which the theme orders a line of
+# right-to-left text for egui, which lays text out left to right only.
+unicode-bidi = { version = "0.3.18", default-features = false, features = ["hardcoded-data", "std"] }
 xcap = "0.11"
 cpal = "0.18"
 # The media of remote support sessions: LiveKit's bindings to Google's libwebrtc, whose

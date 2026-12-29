@@ -7,6 +7,7 @@ use cyrano_cloud_protocol::Language;
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -16,6 +17,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -41,6 +43,7 @@ impl SignInPageText {
             Language::De => &GERMAN,
             Language::Pt => &PORTUGUESE,
             Language::Pl => &POLISH,
+            Language::He => &HEBREW,
         }
     }
 
@@ -57,11 +60,49 @@ impl SignInPageText {
             Language::De => "de",
             Language::Pt => "pt",
             Language::Pl => "pl",
+            Language::He => "he",
+        };
+        // Which way the language is written, which the browser lays the page
+        // out by: the language's code alone does not turn a page around.
+        let text_direction = match language {
+            Language::It
+            | Language::En
+            | Language::Lt
+            | Language::Es
+            | Language::Fr
+            | Language::De
+            | Language::Pt
+            | Language::Pl => "ltr",
+            Language::He => "rtl",
         };
         format!(
-            "<!DOCTYPE html><html lang=\"{language_code}\"><head><meta charset=\"utf-8\"><title>Cyrano</title></head>\
+            "<!DOCTYPE html><html lang=\"{language_code}\" dir=\"{text_direction}\"><head><meta charset=\"utf-8\">\
+             <title>Cyrano</title></head>\
              <body style=\"background:#111317;color:#F4F1E8;font-family:sans-serif;text-align:center;padding-top:20vh\">\
              <h1>{title}</h1><p style=\"font-size:1.3em\">{hint}</p></body></html>"
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hebrew_page_is_laid_out_from_right_to_left() {
+        // Exercise
+        let page = SignInPageText::of(Language::He).page(Language::He, true);
+
+        // Verify
+        assert!(page.contains("<html lang=\"he\" dir=\"rtl\">"), "{page}");
+    }
+
+    #[test]
+    fn the_english_page_is_laid_out_from_left_to_right() {
+        // Exercise
+        let page = SignInPageText::of(Language::En).page(Language::En, true);
+
+        // Verify
+        assert!(page.contains("<html lang=\"en\" dir=\"ltr\">"), "{page}");
     }
 }

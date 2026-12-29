@@ -8,6 +8,13 @@ const REGULAR_TTF: &[u8] = include_bytes!("../../../assets/fonts/AtkinsonHyperle
 const BOLD_TTF: &[u8] = include_bytes!("../../../assets/fonts/AtkinsonHyperlegible-Bold.ttf");
 const REGULAR: &str = "Atkinson Hyperlegible";
 const BOLD: &str = "Atkinson Hyperlegible Bold";
+/// Atkinson Hyperlegible has no Hebrew letters: Alef writes them, a typeface
+/// made for reading Hebrew on a screen. It is under the SIL Open Font License
+/// too, in `assets/fonts`.
+const HEBREW_REGULAR_TTF: &[u8] = include_bytes!("../../../assets/fonts/Alef-Regular.ttf");
+const HEBREW_BOLD_TTF: &[u8] = include_bytes!("../../../assets/fonts/Alef-Bold.ttf");
+const HEBREW_REGULAR: &str = "Alef";
+const HEBREW_BOLD: &str = "Alef Bold";
 
 /// The canvas's typeface, in its two weights, which the desktop app's windows and
 /// the settings window write in.
@@ -15,17 +22,42 @@ pub struct Typeface;
 
 impl Typeface {
     /// Makes Atkinson Hyperlegible the proportional font of `context`, and its
-    /// bold the bold family. egui's own fonts stay behind them for any
-    /// character they lack.
+    /// bold the bold family, with Alef behind them for a Hebrew word in a
+    /// text laid out as it is. The two right-to-left families are Alef first,
+    /// for the runs of right-to-left text: the shaper writes from right to
+    /// left a run of one font, so a run's spaces and punctuation must come
+    /// from the font of its letters, and the Latin text beside it from
+    /// another. egui's own fonts stay last for any character these lack.
     pub fn install(context: &Context) {
         let mut font_definitions = FontDefinitions::default();
-        font_definitions.font_data.insert(REGULAR.to_string(), Arc::new(FontData::from_static(REGULAR_TTF)));
-        font_definitions.font_data.insert(BOLD.to_string(), Arc::new(FontData::from_static(BOLD_TTF)));
+        for (name, font) in [
+            (REGULAR, REGULAR_TTF),
+            (BOLD, BOLD_TTF),
+            (HEBREW_REGULAR, HEBREW_REGULAR_TTF),
+            (HEBREW_BOLD, HEBREW_BOLD_TTF),
+        ] {
+            font_definitions.font_data.insert(name.to_string(), Arc::new(FontData::from_static(font)));
+        }
         let fallbacks = font_definitions.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
-        font_definitions.families.entry(FontFamily::Proportional).or_default().insert(0, REGULAR.to_string());
-        let bold_family = std::iter::once(BOLD.to_string()).chain(fallbacks).collect();
-        font_definitions.families.insert(FontFamily::Name(BOLD.into()), bold_family);
+        let family_of = |fonts: [&str; 2]| fonts.into_iter().map(str::to_string).chain(fallbacks.clone()).collect();
+        let families = [
+            (FontFamily::Proportional, [REGULAR, HEBREW_REGULAR]),
+            (FontFamily::Name(BOLD.into()), [BOLD, HEBREW_BOLD]),
+            (FontFamily::Name(HEBREW_REGULAR.into()), [HEBREW_REGULAR, REGULAR]),
+            (FontFamily::Name(HEBREW_BOLD.into()), [HEBREW_BOLD, BOLD]),
+        ];
+        for (family, fonts) in families {
+            font_definitions.families.insert(family, family_of(fonts));
+        }
         context.set_fonts(font_definitions);
+    }
+
+    /// The font that writes a run of right-to-left text beside text in
+    /// `font_id`: the right-to-left family of the same weight and size.
+    pub(crate) fn right_to_left(font_id: &FontId) -> FontId {
+        let is_bold = font_id.family == FontFamily::Name(BOLD.into());
+        let family_name = if is_bold { HEBREW_BOLD } else { HEBREW_REGULAR };
+        FontId::new(font_id.size, FontFamily::Name(family_name.into()))
     }
 
     pub fn regular(size: f32) -> FontId {

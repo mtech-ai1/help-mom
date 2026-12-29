@@ -48,9 +48,9 @@ pub(crate) fn sign_in_with_browser(
         Language::De => "&lang=de",
         // The sign-in pages have Brazilian Portuguese only, nearer than English.
         Language::Pt => "&lang=pt-BR",
-        // The sign-in pages have no Lithuanian or Polish: they choose by the
-        // browser.
-        Language::Lt | Language::Pl => "",
+        // The sign-in pages have no Lithuanian, Polish or Hebrew: they choose
+        // by the browser.
+        Language::Lt | Language::Pl | Language::He => "",
     };
     let authorize_url = format!(
         "{auth_base_url}/oauth2/authorize?response_type=code&client_id={}&redirect_uri={}\

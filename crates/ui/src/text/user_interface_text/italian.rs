@@ -1,8 +1,10 @@
 use super::UserInterfaceText;
 use crate::text::remote_support_session_text;
 use cyrano_ai_support_session::{Language, next_button_label};
+use cyrano_theme::LayoutDirection;
 
 pub(super) const ITALIAN: UserInterfaceText = UserInterfaceText {
+    layout_direction: LayoutDirection::LeftToRight,
     panel_title: "Cyrano",
     overlay_title: "Cyrano (guida)",
     tray_icon_title: "Cyrano",

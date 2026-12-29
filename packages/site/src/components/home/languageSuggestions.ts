@@ -37,6 +37,10 @@ const languageSuggestions: Record<
     link: "Przejdź do polskiej wersji strony.",
     dismissal: "Nie, dziękuję",
   },
+  he: {
+    link: "לגרסה העברית של האתר.",
+    dismissal: "לא, תודה",
+  },
 };
 
 export default languageSuggestions;

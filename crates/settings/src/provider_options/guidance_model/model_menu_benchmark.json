@@ -7,7 +7,8 @@
     "it": "/it/benchmarks/",
     "lt": "/lt/benchmarks/",
     "pl": "/pl/benchmarks/",
-    "pt": "/pt/benchmarks/"
+    "pt": "/pt/benchmarks/",
+    "he": "/he/benchmarks/"
   },
   "models": {
     "openai": [
@@ -59,6 +60,11 @@
             "correctness": "99%",
             "time": "6,7 s",
             "cost": "12,42 $"
+          },
+          "he": {
+            "correctness": "99%",
+            "time": "6.7 s",
+            "cost": "12.42 $"
           }
         }
       },
@@ -110,6 +116,11 @@
             "correctness": "98%",
             "time": "7,7 s",
             "cost": "3,66 $"
+          },
+          "he": {
+            "correctness": "98%",
+            "time": "7.7 s",
+            "cost": "3.66 $"
           }
         }
       },
@@ -161,6 +172,11 @@
             "correctness": "100%",
             "time": "7,3 s",
             "cost": "49,16 $"
+          },
+          "he": {
+            "correctness": "100%",
+            "time": "7.3 s",
+            "cost": "49.16 $"
           }
         }
       }
@@ -214,6 +230,11 @@
             "correctness": "95%",
             "time": "5,4 s",
             "cost": "15,13 $"
+          },
+          "he": {
+            "correctness": "95%",
+            "time": "5.4 s",
+            "cost": "15.13 $"
           }
         }
       },
@@ -265,6 +286,11 @@
             "correctness": "92%",
             "time": "11 s",
             "cost": "9,59 $"
+          },
+          "he": {
+            "correctness": "92%",
+            "time": "11 s",
+            "cost": "9.59 $"
           }
         }
       },
@@ -316,6 +342,11 @@
             "correctness": "99%",
             "time": "14,4 s",
             "cost": "34,12 $"
+          },
+          "he": {
+            "correctness": "99%",
+            "time": "14.4 s",
+            "cost": "34.12 $"
           }
         }
       }

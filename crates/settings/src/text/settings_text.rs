@@ -1,4 +1,5 @@
 use cyrano_configuration::Language;
+use cyrano_theme::LayoutDirection;
 
 use crate::text::{
     AdvancedPageText, AiProviderPageText, HelpersPageText, MemoryPageText, PermissionsPageText, PreferencesPageText,
@@ -8,6 +9,7 @@ use crate::text::{
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -17,6 +19,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -34,6 +37,23 @@ pub(crate) fn language_name(language: Language) -> &'static str {
         Language::German => "Deutsch",
         Language::Portuguese => "Português",
         Language::Polish => "Polski",
+        Language::Hebrew => "עברית",
+    }
+}
+
+/// Which way the settings window and the setup wizard run in `language`, as
+/// it is written.
+pub(crate) fn layout_direction(language: Language) -> LayoutDirection {
+    match language {
+        Language::Italian
+        | Language::English
+        | Language::Lithuanian
+        | Language::Spanish
+        | Language::French
+        | Language::German
+        | Language::Portuguese
+        | Language::Polish => LayoutDirection::LeftToRight,
+        Language::Hebrew => LayoutDirection::RightToLeft,
     }
 }
 
@@ -82,6 +102,24 @@ impl SettingsText {
             Language::German => &GERMAN,
             Language::Portuguese => &PORTUGUESE,
             Language::Polish => &POLISH,
+            Language::Hebrew => &HEBREW,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_window_runs_from_right_to_left_in_hebrew() {
+        // Exercise and verify
+        assert_eq!(layout_direction(Language::Hebrew), LayoutDirection::RightToLeft);
+    }
+
+    #[test]
+    fn the_window_runs_from_left_to_right_in_english() {
+        // Exercise and verify
+        assert_eq!(layout_direction(Language::English), LayoutDirection::LeftToRight);
     }
 }

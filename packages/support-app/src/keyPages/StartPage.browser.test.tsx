@@ -20,7 +20,7 @@ it("goes on to the code when the helper chooses that they have one", async () =>
   expect(onHaveCode).toHaveBeenCalledOnce();
 });
 
-it.each(["it", "en", "lt"] as const)(
+it.each(["it", "en", "lt", "he"] as const)(
   "keeps the title on one line on a phone 375 pixels wide, in the language %s",
   async (language) => {
     // Setup SUT
@@ -44,7 +44,7 @@ it.each(["it", "en", "lt"] as const)(
   },
 );
 
-it.each(["it", "en", "lt"] as const)(
+it.each(["it", "en", "lt", "he"] as const)(
   "gives both choices one height on a phone 375 pixels wide, in the language %s",
   async (language) => {
     // Setup SUT
@@ -71,7 +71,7 @@ it.each(["it", "en", "lt"] as const)(
   },
 );
 
-it.each(["it", "en", "lt"] as const)(
+it.each(["it", "en", "lt", "he"] as const)(
   "keeps each choice's label on one line on a phone 375 pixels wide, in the language %s",
   async (language) => {
     // Setup SUT

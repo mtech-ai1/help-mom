@@ -24,7 +24,7 @@ pub(crate) const FRENCH: HelpersPageText = HelpersPageText {
     close: "Fermer",
     no_key_yet: "N’a pas encore la clé",
     waiting: "En attente",
-    pairing_instruction_template: "{name} ouvre {address} et saisit ce code. \
+    pairing_instruction_template: "\u{200e}{name} ouvre {address} et saisit ce code. \
                                    Il est valable 10 minutes, une seule fois. \
                                    Ne le donnez qu’à une personne que vous connaissez et en qui vous avez confiance, \
                                    jamais à quelqu’un qui vous a téléphoné.",

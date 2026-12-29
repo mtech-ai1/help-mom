@@ -2,6 +2,7 @@
 
 mod choice_field;
 mod choice_tiles;
+mod direction;
 mod field_look;
 mod focus_ring;
 mod form_look;
@@ -9,7 +10,7 @@ mod form_row;
 mod icon_button;
 mod level_bars;
 mod line_icon;
-mod menu_style;
+mod menu_items;
 mod note;
 mod notice;
 mod numbered_instruction;
@@ -19,10 +20,13 @@ mod single_line_edit;
 mod small_field;
 mod switch;
 mod text_field_with_menu;
+mod text_field_writing;
+mod text_layout;
 mod usage_bar;
 
 pub(crate) use choice_field::choice_field;
 pub(crate) use choice_tiles::{TileLook, choice_tiles};
+pub(crate) use direction::{WidgetMirror, directed_align, directed_layout};
 pub(crate) use field_look::FieldLook;
 pub(crate) use focus_ring::focus_ring;
 pub(crate) use form_look::FormLook;
@@ -37,8 +41,12 @@ pub(crate) use settings_button::{ButtonLook, main_button, settings_button, setti
 pub(crate) use shortcut_fields::{
     ShortcutFieldText, bound_trigger_field, needs_fn_on_a_macbook, shortcut_field, shortcut_label,
 };
-pub(crate) use single_line_edit::{single_line_edit, single_line_edit_with_end_room};
+pub(crate) use single_line_edit::{FieldStart, single_line_edit, single_line_edit_with_end_room, single_line_writing};
 pub(crate) use small_field::small_field;
 pub(crate) use switch::switch;
 pub(crate) use text_field_with_menu::text_field_with_menu;
+pub(crate) use text_field_writing::TextFieldWriting;
+pub(crate) use text_layout::{
+    hint_text, hover_text, link, one_line_label, paint_text, text_galley, text_label, widget_layout_job,
+};
 pub(crate) use usage_bar::usage_bar;

@@ -1,6 +1,6 @@
 use cyrano_ai_support_session::Request;
-use cyrano_theme::{SECONDARY_TEXT, TEXT, YELLOW};
-use eframe::egui::text::{LayoutJob, TextFormat, TextWrapping};
+use cyrano_theme::{SECONDARY_TEXT, TEXT, YELLOW, bidirectional_layout_job};
+use eframe::egui::text::TextFormat;
 use eframe::egui::{Align2, Rect, pos2, vec2};
 
 use crate::panel::paint_rotating_line::paint_rotating_line;
@@ -67,23 +67,13 @@ fn paint_quote(panel_painter: &PanelPainter<'_>, text: &str) {
     let closing_mark = panel_painter.layout("”", Typeface::bold(QUOTE_MARK_SIZE), YELLOW, f32::INFINITY);
     let mark_width = opening_mark.size().x.max(closing_mark.size().x);
     let quote_width = width - 2.0 * (mark_width + QUOTE_MARK_GAP);
-    let mut layout_job = LayoutJob::default();
-    layout_job.append(
-        text,
-        0.0,
-        TextFormat {
-            font_id: Typeface::regular(TEXT_SIZE),
-            color: SECONDARY_TEXT,
-            line_height: Some(TEXT_LINE_HEIGHT),
-            ..TextFormat::default()
-        },
-    );
-    layout_job.wrap = TextWrapping {
-        max_width: quote_width,
-        max_rows: QUOTE_LINES,
-        break_anywhere: false,
-        overflow_character: Some('…'),
+    let text_format = TextFormat {
+        font_id: Typeface::regular(TEXT_SIZE),
+        color: SECONDARY_TEXT,
+        line_height: Some(TEXT_LINE_HEIGHT),
+        ..TextFormat::default()
     };
+    let layout_job = bidirectional_layout_job(panel_painter.context(), text, text_format, quote_width, QUOTE_LINES);
     let quote_galley = panel_painter.painter().layout_job(layout_job);
     let quote_height = quote_galley.size().y;
     let quote_top = panel_painter.top() + (LISTENING_CONTROLS_HEIGHT - quote_height) / 2.0;

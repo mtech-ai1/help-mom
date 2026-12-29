@@ -29,7 +29,7 @@
 /* The button that dismisses the banner, at its end: outlined in the ink. */
 .language-suggestion button {
   min-height: 28px;
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 0 0.8rem;
   border: 2px solid var(--ink);
   border-radius: 999px;

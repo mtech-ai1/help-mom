@@ -21,7 +21,7 @@ pub(crate) const LITHUANIAN: HelpersPageText = HelpersPageText {
     close: "Uždaryti",
     no_key_yet: "Dar neturi rakto",
     waiting: "Laukiama",
-    pairing_instruction_template: "{name} atidaro {address} ir įveda šį kodą. \
+    pairing_instruction_template: "\u{200e}{name} atidaro {address} ir įveda šį kodą. \
                                    Kodas galioja 10 minučių ir tik vieną kartą. \
                                    Perduokite jį tik pažįstamam žmogui, kuriuo pasitikite, niekada – tam, kas jums \
                                    paskambino.",

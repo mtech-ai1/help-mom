@@ -144,6 +144,20 @@ const translations: Record<
     notFoundText: "Cyrano szukał wszędzie, ale jej nie znalazł.",
     notFoundHomeLink: "Przejdź do strony głównej",
   },
+  he: {
+    languageName: "עברית",
+    openGraphLocale: "he_IL",
+    openGraphImageDescription: "Cyrano, קמע צהוב עם אף גדול שמצביע כמו חץ.",
+    skipLink: "דלגו לתוכן",
+    languageSwitcher: "שפה",
+    home: "דף הבית",
+    privacyPolicy: "פרטיות",
+    benchmarks: "השוואת מודלים",
+    creditCaption: "מבית",
+    notFoundTitle: "הדף הזה לא קיים.",
+    notFoundText: "Cyrano חיפש בכל מקום, ולא מצא אותו.",
+    notFoundHomeLink: "לדף הבית",
+  },
 };
 
 export default translations;

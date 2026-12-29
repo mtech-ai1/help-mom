@@ -1,7 +1,8 @@
 use cyrano_theme::{INK, OUTLINE, RAISED, TEXT, Typeface};
-use eframe::egui::{Align2, CornerRadius, Id, Rect, Stroke, StrokeKind, pos2, vec2};
+use eframe::egui::{CornerRadius, Id, Rect, Stroke, StrokeKind, pos2, vec2};
 
 use crate::panel::icon::Icon;
+use crate::panel::panel_layout_job::layout_panel_label;
 use crate::panel::panel_painter::PanelPainter;
 
 /// The paging row's height under a long indication's text, with the gap
@@ -38,8 +39,9 @@ pub(crate) fn paint_paging_row(panel_painter: &mut PanelPainter<'_>, page_index:
         .page_of_template
         .replace("{page}", &(page_index + 1).to_string())
         .replace("{page_count}", &page_count.to_string());
-    painter.text(row.left_center(), Align2::LEFT_CENTER, page_label, Typeface::regular(PAGING_LABEL_SIZE), OUTLINE);
-    let label_galley = painter.layout_no_wrap(button_label.to_string(), Typeface::bold(PAGING_LABEL_SIZE), TEXT);
+    let page_galley = layout_panel_label(&painter, &page_label, Typeface::regular(PAGING_LABEL_SIZE), OUTLINE);
+    painter.galley(pos2(row.min.x, row.center().y - page_galley.size().y / 2.0), page_galley, OUTLINE);
+    let label_galley = layout_panel_label(&painter, button_label, Typeface::bold(PAGING_LABEL_SIZE), TEXT);
     let button_width = 2.0 * PAGING_BUTTON_PADDING + label_galley.size().x + PAGING_ICON_GAP + PAGING_ICON_SIZE;
     let button = Rect::from_min_max(pos2(row.max.x - button_width, row.min.y), row.max);
     let response = panel_painter.interact(button, Id::unique("indication-paging-button"));

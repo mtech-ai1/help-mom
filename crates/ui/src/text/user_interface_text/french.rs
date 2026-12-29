@@ -1,10 +1,12 @@
 use super::UserInterfaceText;
 use crate::text::remote_support_session_text;
 use cyrano_ai_support_session::{Language, next_button_label};
+use cyrano_theme::LayoutDirection;
 
 // French puts a no-break space before "?", "!" and ":", so that a line never
 // starts with one.
 pub(super) const FRENCH: UserInterfaceText = UserInterfaceText {
+    layout_direction: LayoutDirection::LeftToRight,
     panel_title: "Cyrano",
     overlay_title: "Cyrano (guide)",
     tray_icon_title: "Cyrano",

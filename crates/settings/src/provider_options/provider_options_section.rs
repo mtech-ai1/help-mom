@@ -1,6 +1,6 @@
 use cyrano_configuration::{GeminiOptions, GeminiVoice, KeyedAiProvider, Language, OpenAiOptions, OpenAiVoice};
 use cyrano_theme::{TEXT, Typeface};
-use eframe::egui::{Label, RichText, Ui};
+use eframe::egui::Ui;
 
 use crate::provider_options::guidance_model::guidance_model_row::guidance_model_row;
 use crate::provider_options::guidance_model::model_menu_benchmark::ModelMenuBenchmark;
@@ -12,7 +12,7 @@ use crate::provider_options::voice_sample_state::VoiceSampleState;
 use crate::settings_form::SettingsForm;
 use crate::settings_theme::BODY_SIZE;
 use crate::text::{ProviderOptionsText, SettingsText};
-use crate::widgets::{ButtonLook, LineIcon, settings_button_with_icon};
+use crate::widgets::{ButtonLook, LineIcon, settings_button_with_icon, text_label};
 use crate::{SampledVoice, VoiceSample};
 
 /// Above the heading, besides the gap between rows, as the canvas draws it.
@@ -33,7 +33,7 @@ pub(crate) fn provider_options_section(
     language: Language,
 ) {
     ui.add_space(HEADING_SPACE);
-    ui.add(Label::new(RichText::new(text.provider_options.heading).font(Typeface::bold(BODY_SIZE)).color(TEXT)).wrap());
+    text_label(ui, text.provider_options.heading, Typeface::bold(BODY_SIZE), TEXT);
     // The key in the field, saved or not, which a voice sample needs.
     let provider_key = form
         .provider_key_field(keyed_ai_provider)

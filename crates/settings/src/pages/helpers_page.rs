@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use cyrano_theme::{SECONDARY_TEXT, TEXT, Typeface};
-use eframe::egui::{Label, RichText, Ui};
+use eframe::egui::Ui;
 
 use cyrano_configuration::HelpersFile;
 
@@ -16,7 +16,7 @@ use crate::pages::user_profile_row::user_profile_row;
 use crate::settings_app::SettingsApp;
 use crate::settings_theme::BODY_SIZE;
 use crate::text::{HelpersPageText, SettingsText};
-use crate::widgets::{ButtonLook, LineIcon, StatusTone, settings_button_with_icon, status_line};
+use crate::widgets::{ButtonLook, LineIcon, StatusTone, settings_button_with_icon, status_line, text_label};
 
 /// How often the page asks a running pairing where it has got to.
 const PAIRING_POLL_INTERVAL: Duration = Duration::from_millis(100);
@@ -38,8 +38,7 @@ impl SettingsApp {
         ui.add_space(-10.0);
         ui.scope(|ui| {
             ui.set_max_width(INTRODUCTION_WIDTH);
-            let introduction = RichText::new(page_text.introduction).font(Typeface::regular(BODY_SIZE));
-            ui.add(Label::new(introduction.color(SECONDARY_TEXT)).wrap());
+            text_label(ui, page_text.introduction, Typeface::regular(BODY_SIZE), SECONDARY_TEXT);
         });
         section_label(ui, page_text.your_profile);
         let user_profile_action = user_profile_row(ui, &mut self.user_profile, page_text, text.text_field_menu);
@@ -128,7 +127,7 @@ fn user_profile_notice_text(notice: UserProfileNotice, page_text: &HelpersPageTe
 /// The label above a group of rows.
 fn section_label(ui: &mut Ui, label: &str) {
     ui.add_space(6.0);
-    ui.label(RichText::new(label).font(Typeface::bold(BODY_SIZE)).color(TEXT));
+    text_label(ui, label, Typeface::bold(BODY_SIZE), TEXT);
 }
 
 /// The tone and text of the status line that says `notice`.

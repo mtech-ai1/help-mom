@@ -1,15 +1,19 @@
 //! Everything the user interface shows, in each language. Italian and Spanish address the user with "tu" and
 //! "tú"; Lithuanian, French, German and Portuguese with the polite form, as is
 //! natural towards an older person; Polish with the informal imperative, as
-//! Polish software does.
+//! Polish software does; Hebrew with the plural imperative, which is polite
+//! and shows no gender, never with a masculine or feminine singular nor a
+//! slash form.
 
 use cyrano_ai_support_session::Language;
+use cyrano_theme::LayoutDirection;
 
 use crate::text::remote_support_session_text::RemoteSupportSessionText;
 
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -19,6 +23,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -27,6 +32,8 @@ use spanish::SPANISH;
 
 /// The user interface's fixed text in one language.
 pub(crate) struct UserInterfaceText {
+    /// Which way the language is written, and the panel runs.
+    pub(crate) layout_direction: LayoutDirection,
     /// The window titles, which a taskbar may show.
     pub(crate) panel_title: &'static str,
     pub(crate) overlay_title: &'static str,
@@ -123,6 +130,7 @@ impl UserInterfaceText {
             Language::German => &GERMAN,
             Language::Portuguese => &PORTUGUESE,
             Language::Polish => &POLISH,
+            Language::Hebrew => &HEBREW,
         }
     }
 }

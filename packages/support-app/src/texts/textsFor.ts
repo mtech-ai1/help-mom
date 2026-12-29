@@ -1,6 +1,7 @@
 import englishTexts from "./englishTexts.ts";
 import frenchTexts from "./frenchTexts.ts";
 import germanTexts from "./germanTexts.ts";
+import hebrewTexts from "./hebrewTexts.ts";
 import italianTexts from "./italianTexts.ts";
 import type Language from "./Language.ts";
 import lithuanianTexts from "./lithuanianTexts.ts";
@@ -28,5 +29,7 @@ export default function textsFor(language: Language): Texts {
       return portugueseTexts;
     case "pl":
       return polishTexts;
+    case "he":
+      return hebrewTexts;
   }
 }

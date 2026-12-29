@@ -1,13 +1,14 @@
 use cyrano_theme::{INK, OUTLINE, RAISED, SURFACE, TEXT, Typeface, YELLOW, YELLOW_SELECTION};
 use std::sync::Arc;
 
-use eframe::egui::text::LayoutJob;
 use eframe::egui::{
     Align, CornerRadius, CursorIcon, Galley, Role, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo, pos2, vec2,
 };
 
 use crate::settings_theme::{BODY_SIZE, CONTROL_HEIGHT, CONTROL_RADIUS, OUTLINE_WIDTH};
+use crate::widgets::direction::WidgetMirror;
 use crate::widgets::focus_ring::focus_ring;
+use crate::widgets::text_layout::text_layout_job;
 
 /// How a row of choice tiles looks: the providers' and the shortcut modes',
 /// with a radio button, or the memory period's, without. Every tile is the
@@ -70,10 +71,11 @@ pub(crate) fn choice_tiles<Choice: Copy + Default + PartialEq>(
     });
 }
 
-/// Returns whether the tile was clicked. Chosen, it has the yellow border
-/// and the yellow selection, and stays so under the pointer; otherwise the
-/// pointer gives it the raised fill and the outline's border. The keyboard
-/// focus is the ring outside it, so that it never looks chosen.
+/// Returns whether the tile was clicked. Its radio button is before its
+/// name, on the side where the window's lines start. Chosen, it has the
+/// yellow border and the yellow selection, and stays so under the pointer;
+/// otherwise the pointer gives it the raised fill and the outline's border.
+/// The keyboard focus is the ring outside it, so that it never looks chosen.
 fn choice_tile(ui: &mut Ui, name: &str, chosen: bool, tile_size: Vec2, tile_look: &TileLook) -> bool {
     let (rect, response) = ui.allocate_exact_size(tile_size, Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::RadioButton, true, chosen, name));
@@ -104,8 +106,9 @@ fn choice_tile(ui: &mut Ui, name: &str, chosen: bool, tile_size: Vec2, tile_look
         let content_left = rect.left() + INNER_PADDING;
         (content_left, content_left + radio_width)
     };
+    let widget_mirror = WidgetMirror::of(ui, rect);
     if tile_look.radio_button {
-        let radio_centre = pos2(radio_left + RADIO_DIAMETER / 2.0, rect.center().y);
+        let radio_centre = widget_mirror.position(pos2(radio_left + RADIO_DIAMETER / 2.0, rect.center().y));
         if chosen {
             painter.circle_filled(radio_centre, RADIO_DIAMETER / 2.0, YELLOW);
             painter.circle_filled(radio_centre, RADIO_DIAMETER / 5.0, INK);
@@ -113,7 +116,13 @@ fn choice_tile(ui: &mut Ui, name: &str, chosen: bool, tile_size: Vec2, tile_look
             painter.circle_stroke(radio_centre, RADIO_DIAMETER / 2.0 - 1.0, Stroke::new(OUTLINE_WIDTH, OUTLINE));
         }
     }
-    painter.galley(pos2(name_x, rect.center().y - galley.size().y / 2.0), galley, TEXT);
+    let name_position = pos2(name_x, rect.center().y - galley.size().y / 2.0);
+    if tile_look.centred {
+        // A centred galley is painted around its position.
+        painter.galley(widget_mirror.position(name_position), galley, TEXT);
+    } else {
+        widget_mirror.paint_galley(painter, name_position, galley, TEXT);
+    }
     response.clicked()
 }
 
@@ -123,7 +132,7 @@ fn name_galley(ui: &Ui, name: &str, width: f32, tile_look: &TileLook) -> Arc<Gal
     let radio_width = if tile_look.radio_button { RADIO_DIAMETER + RADIO_GAP } else { 0.0 };
     let padding = if tile_look.centred { CENTRED_PADDING } else { INNER_PADDING };
     let wrap_width = width - 2.0 * padding - radio_width;
-    let mut layout_job = LayoutJob::simple(name.to_string(), font_id, TEXT, wrap_width);
+    let mut layout_job = text_layout_job(ui.ctx(), name, font_id, TEXT, wrap_width);
     // A centred galley's rows are laid out around its position's x.
     layout_job.halign = if tile_look.centred { Align::Center } else { Align::LEFT };
     ui.painter().layout_job(layout_job)

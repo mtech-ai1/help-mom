@@ -1,0 +1,31 @@
+---
+// The objections, as questions that open on their answers, and under them the
+// link to the privacy policy, which holds the details of what is sent where.
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  faq: CollectionEntry<"landingPages">["data"]["faq"];
+  privacyPolicyPath: string;
+}
+
+const { faq, privacyPolicyPath } = Astro.props;
+---
+
+<section class="landing-section" aria-labelledby="landing-faq-heading">
+  <div class="container landing-narrow">
+    <h2 id="landing-faq-heading">{faq.heading}</h2>
+    <div class="landing-questions">
+      {faq.questions.map(({ question, answer }) => (
+        <details class="landing-question">
+          <summary>
+            <h3>{question}</h3>
+          </summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+    <p class="landing-privacy-link">
+      <a href={privacyPolicyPath}>{faq.privacyLink}</a>
+    </p>
+  </div>
+</section>

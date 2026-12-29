@@ -4,14 +4,17 @@ use eframe::egui::{CursorIcon, Id, Rect, Response, Role, Sense, Shape, Stroke, U
 use crate::provider_options::guidance_model::benchmarked_model::BenchmarkedModel;
 use crate::settings_theme::{OUTLINE_WIDTH, SETTINGS_FIELD_LOOK};
 use crate::text::TextFieldMenuText;
-use crate::widgets::{focus_ring, single_line_edit_with_end_room, text_field_with_menu};
+use crate::widgets::{
+    FieldStart, WidgetMirror, focus_ring, hint_text, hover_text, single_line_edit_with_end_room, single_line_writing,
+    text_field_with_menu,
+};
 
-/// The menu's button, inside the field at its right, as the canvas draws
-/// it: square, this far inside the field's outline.
+/// The menu's button, inside the field at the end of its text, at its right
+/// as the canvas draws it: square, this far inside the field's outline.
 const MENU_BUTTON_SIZE: f32 = 44.0;
 const MENU_BUTTON_INSET: f32 = 4.0;
 const MENU_BUTTON_RADIUS: u8 = 10;
-/// The field's room at its right, which keeps its text clear of the button.
+/// The field's room at that end, which keeps its text clear of the button.
 const MENU_BUTTON_ROOM: i8 = 56;
 /// The menu's arrow, a triangle pointing down, or up while the menu is open.
 const ARROW_HALF_WIDTH: f32 = 5.0;
@@ -50,11 +53,21 @@ pub(crate) fn model_field(
                 widgets.inactive.bg_stroke = Stroke::new(OUTLINE_WIDTH, YELLOW);
                 widgets.hovered.bg_stroke = Stroke::new(OUTLINE_WIDTH, YELLOW);
             }
-            let model_edit =
-                single_line_edit_with_end_room(ui, &mut written_model, &SETTINGS_FIELD_LOOK, MENU_BUTTON_ROOM)
-                    .id(field_id)
-                    .hint_text(default_shown);
-            text_field_with_menu(ui, model_edit, false, text_field_menu_text)
+            // As a menu's value: where the window's lines start, clear of
+            // the menu's button where they end.
+            let text_field_writing = single_line_writing(ui, &SETTINGS_FIELD_LOOK, FieldStart::WithTheWindow, false);
+            let hint = hint_text(ui, &default_shown, &text_field_writing.font_id);
+            text_field_with_menu(
+                ui,
+                &mut written_model,
+                |ui, text| {
+                    single_line_edit_with_end_room(ui, text, &SETTINGS_FIELD_LOOK, MENU_BUTTON_ROOM)
+                        .id(field_id)
+                        .hint_text(hint)
+                },
+                &text_field_writing,
+                text_field_menu_text,
+            )
         })
         .inner;
     if field.changed() {
@@ -65,16 +78,16 @@ pub(crate) fn model_field(
     (field, menu_button)
 }
 
-/// The button with the menu's arrow, inside `field_rect` at its right,
-/// named `label`. Added after the field, it takes the clicks there.
+/// The button with the menu's arrow, inside `field_rect` where the window's
+/// lines end, named `label`. Added after the field, it takes the clicks there.
 fn menu_button(ui: &mut Ui, field_rect: Rect, field_id: Id, menu_open: bool, label: &str) -> Response {
-    let button_rect = Rect::from_min_size(
+    let button_rect = WidgetMirror::of(ui, field_rect).rect(Rect::from_min_size(
         pos2(field_rect.right() - MENU_BUTTON_INSET - MENU_BUTTON_SIZE, field_rect.top() + MENU_BUTTON_INSET),
         Vec2::splat(MENU_BUTTON_SIZE),
-    );
+    ));
     let response = ui.interact(button_rect, field_id.with("menu_button"), Sense::click());
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
-    let response = response.on_hover_cursor(CursorIcon::PointingHand).on_hover_text(label);
+    let response = hover_text(response.on_hover_cursor(CursorIcon::PointingHand), label);
     if response.has_focus() {
         focus_ring(ui.painter(), button_rect, MENU_BUTTON_RADIUS);
     }

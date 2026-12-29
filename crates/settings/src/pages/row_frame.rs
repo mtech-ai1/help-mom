@@ -1,7 +1,8 @@
 use cyrano_theme::{SURFACE, TEXT, Typeface};
-use eframe::egui::{Align, CornerRadius, Label, Layout, Rect, RichText, Sense, Ui, UiBuilder, pos2, vec2};
+use eframe::egui::{Align, CornerRadius, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 
 use crate::settings_theme::{NAME_SIZE, ROW_HEIGHT, ROW_RADIUS};
+use crate::widgets::{directed_layout, one_line_label};
 
 /// Between the row's edge and its contents, and between one of its contents
 /// and the next: the text beside a portrait starts
@@ -13,8 +14,9 @@ const NAME_DETAIL_GAP: f32 = 2.0;
 
 /// The design system's row, of a helper, of the user or of a permission:
 /// a surface box `ROW_HEIGHT` high across the page, without a border, with
-/// its contents from the left, centred down: a portrait or a status disc,
-/// then the text, then the actions on the right.
+/// its contents from where the window's lines start, centred down: a
+/// portrait or a status disc, then the text, then the actions where the
+/// lines end.
 pub(crate) fn row_frame<R>(ui: &mut Ui, contents: impl FnOnce(&mut Ui) -> R) -> R {
     tall_row_frame(ui, ROW_HEIGHT, contents).0
 }
@@ -31,8 +33,8 @@ pub(crate) fn tall_row_frame<R>(ui: &mut Ui, height: f32, contents: impl FnOnce(
     // A child that leaves `ui`'s cursor where the row's allocation put it:
     // a scope would move it back up to under the top line, and what follows
     // a taller row would be drawn over its lower part.
-    let mut contents_ui =
-        ui.new_child(UiBuilder::new().max_rect(contents_rect).layout(Layout::left_to_right(Align::Center)));
+    let contents_layout = directed_layout(ui, Layout::left_to_right(Align::Center));
+    let mut contents_ui = ui.new_child(UiBuilder::new().max_rect(contents_rect).layout(contents_layout));
     contents_ui.spacing_mut().item_spacing.x = CONTENTS_GAP;
     (contents(&mut contents_ui), rect)
 }
@@ -48,10 +50,11 @@ pub(crate) fn name_and_detail(ui: &mut Ui, name: &str, detail_height: f32, detai
         pos2(available.left(), available.center().y - block_height / 2.0),
         pos2(available.right(), available.center().y + block_height / 2.0),
     );
-    ui.scope_builder(UiBuilder::new().max_rect(block).layout(Layout::top_down(Align::Min)), |ui| {
+    let block_layout = directed_layout(ui, Layout::top_down(Align::Min));
+    ui.scope_builder(UiBuilder::new().max_rect(block).layout(block_layout), |ui| {
         ui.spacing_mut().item_spacing.y = NAME_DETAIL_GAP;
         ui.spacing_mut().interact_size.y = detail_height;
-        ui.add(Label::new(RichText::new(name).font(Typeface::bold(NAME_SIZE)).color(TEXT)).truncate());
+        one_line_label(ui, name, Typeface::bold(NAME_SIZE), TEXT);
         detail(ui);
     });
 }

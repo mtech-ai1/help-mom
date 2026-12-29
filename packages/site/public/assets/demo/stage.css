@@ -85,6 +85,41 @@
   margin: 0;
 }
 
+/* The screen is laid out left to right in every language, as `Demo.astro`
+   says: the windows, the pointer and Cyrano stay where the demo's phases
+   expect them. On a right-to-left page each text takes the direction of its
+   own first letter instead, so that a Hebrew sentence keeps its full stop at
+   its end and an address stays as it is typed. The characters that the
+   listening face writes out one by one are left alone: isolated, they would
+   line up left to right. */
+[dir="rtl"] .demo-screen *:not(.demo-character) {
+  unicode-bidi: plaintext;
+}
+
+/* The listening face's transcript, which `desktop-app.css` lays out from the
+   left: on a right-to-left page it starts at the right, its opening mark
+   before it, and once the line is full it slides right, so that its end
+   stays in sight. */
+[dir="rtl"] .demo-transcript {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .demo-transcript-line {
+  text-align: right;
+}
+
+[dir="rtl"] .demo-transcript-text {
+  translate: max(0px, 100% - 100cqw) 0;
+}
+
+/* The web page that the remote support demo shows is the language's own: its
+   list runs from the right, its bullets before its lines. */
+[dir="rtl"] .demo-browser-page ul {
+  direction: rtl;
+  padding-right: 1.2em;
+  padding-left: 0;
+}
+
 .demo-screen svg {
   fill: none;
   stroke: currentColor;

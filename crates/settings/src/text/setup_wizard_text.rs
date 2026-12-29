@@ -3,6 +3,7 @@ use cyrano_configuration::Language;
 mod english;
 mod french;
 mod german;
+mod hebrew;
 mod italian;
 mod lithuanian;
 mod polish;
@@ -12,6 +13,7 @@ mod spanish;
 use english::ENGLISH;
 use french::FRENCH;
 use german::GERMAN;
+use hebrew::HEBREW;
 use italian::ITALIAN;
 use lithuanian::LITHUANIAN;
 use polish::POLISH;
@@ -91,6 +93,7 @@ impl SetupWizardText {
             Language::German => &GERMAN,
             Language::Portuguese => &PORTUGUESE,
             Language::Polish => &POLISH,
+            Language::Hebrew => &HEBREW,
         }
     }
 }

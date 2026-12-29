@@ -1,5 +1,6 @@
-use eframe::egui::Ui;
+use eframe::egui::{Align, Layout, Ui};
 
+use crate::widgets::direction::directed_layout;
 use crate::widgets::notice::StatusDisc;
 
 /// Between an instruction's number and its text.
@@ -11,7 +12,7 @@ pub(crate) fn numbered_instruction(ui: &mut Ui, number: u8, add_contents: impl F
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = NUMBER_GAP;
         StatusDisc::Number(number).show(ui);
-        ui.vertical(|ui| {
+        ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
             ui.spacing_mut().item_spacing.y = 10.0;
             ui.add_space(2.0);
             add_contents(ui);

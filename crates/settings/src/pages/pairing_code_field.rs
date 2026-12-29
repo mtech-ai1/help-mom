@@ -1,5 +1,4 @@
-use cyrano_theme::{RAISED, SURFACE, TEXT, Typeface};
-use eframe::egui::text::LayoutJob;
+use cyrano_theme::{RAISED, SURFACE, TEXT, Typeface, bidirectional_layout_job};
 use eframe::egui::{CornerRadius, Response, Sense, Stroke, StrokeKind, TextFormat, Ui, pos2, vec2};
 
 use crate::settings_theme::{OUTLINE_WIDTH, SMALL_HEIGHT, SMALL_RADIUS};
@@ -17,8 +16,8 @@ pub(crate) fn pairing_code_field(ui: &mut Ui, pairing_code: &str) -> Response {
         extra_letter_spacing: CODE_LETTER_SPACING * CODE_SIZE,
         ..TextFormat::default()
     };
-    let galley =
-        ui.fonts_mut(|fonts| fonts.layout_job(LayoutJob::single_section(pairing_code.to_string(), text_format)));
+    let layout_job = bidirectional_layout_job(ui.ctx(), pairing_code, text_format, f32::INFINITY, usize::MAX);
+    let galley = ui.fonts_mut(|fonts| fonts.layout_job(layout_job));
     let size = vec2(galley.size().x + 2.0 * CODE_MARGIN, SMALL_HEIGHT);
     let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
     let painter = ui.painter();

@@ -1,6 +1,6 @@
-use cyrano_theme::{TEXT, YELLOW};
+use cyrano_theme::{TEXT, YELLOW, bidirectional_layout_job, has_right_to_left_text};
 use eframe::egui::text::{LayoutJob, TextFormat, TextWrapping};
-use eframe::egui::{Color32, Id, Rect, pos2, vec2};
+use eframe::egui::{Color32, Context, Id, Rect, pos2, vec2};
 
 use crate::panel::panel_painter::PanelPainter;
 use crate::theme::TEXT_SIZE;
@@ -52,8 +52,12 @@ pub(crate) fn paint_transcript_quote(
     let mark_width = opening_mark.size().x.max(closing_mark.size().x);
     let text_left = left + mark_width + QUOTE_MARK_GAP;
     let text_width = width - 2.0 * (mark_width + QUOTE_MARK_GAP);
-    let text_galley =
-        panel_painter.painter().layout_job(transcript_layout_job(transcript, written_out_characters, text_width));
+    let text_galley = panel_painter.painter().layout_job(transcript_layout_job(
+        panel_painter.context(),
+        transcript,
+        written_out_characters,
+        text_width,
+    ));
     let line_characters: Vec<usize> = text_galley.rows.iter().map(|placed_row| placed_row.row.glyphs.len()).collect();
     let written_out_lines = written_out_lines(&line_characters, written_out_characters);
     let shown_lines = written_out_lines.min(TRANSCRIPT_LINES);
@@ -78,7 +82,12 @@ pub(crate) fn paint_transcript_quote(
 /// `written_out_characters` show. Laying out what is still to be written
 /// keeps every word on its line while it is written out: a word wrapped
 /// only once it grew too long would jump to the next line halfway.
-fn transcript_layout_job(transcript: &str, written_out_characters: usize, wrap_width: f32) -> LayoutJob {
+fn transcript_layout_job(
+    context: &Context,
+    transcript: &str,
+    written_out_characters: usize,
+    wrap_width: f32,
+) -> LayoutJob {
     let written_out_bytes = transcript
         .char_indices()
         .nth(written_out_characters)
@@ -90,6 +99,13 @@ fn transcript_layout_job(transcript: &str, written_out_characters: usize, wrap_w
         line_height: Some(TRANSCRIPT_LINE_HEIGHT),
         ..TextFormat::default()
     };
+    // A line of right-to-left text is not laid out in the order it is
+    // written, so the letters still to be written cannot be the line's end:
+    // such a transcript shows whole lines, each from its first written-out
+    // character.
+    if has_right_to_left_text(transcript) {
+        return bidirectional_layout_job(context, transcript, text_format(TEXT), wrap_width, usize::MAX);
+    }
     let mut layout_job = LayoutJob::default();
     layout_job.append(written_out_text, 0.0, text_format(TEXT));
     layout_job.append(unwritten_text, 0.0, text_format(Color32::TRANSPARENT));

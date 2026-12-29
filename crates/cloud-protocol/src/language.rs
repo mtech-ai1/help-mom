@@ -22,4 +22,6 @@ pub enum Language {
     Pt,
     /// Polish: `"pl"`.
     Pl,
+    /// Hebrew: `"he"`.
+    He,
 }

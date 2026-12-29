@@ -66,6 +66,9 @@ export default function CodePage({
         ref={codeInput}
         id={codeId}
         className="code-input"
+        // Digits read from left to right in every language: in a field
+        // written from right to left, the three groups would swap places.
+        dir="ltr"
         aria-label={key.codeLabel}
         type="text"
         inputMode="numeric"

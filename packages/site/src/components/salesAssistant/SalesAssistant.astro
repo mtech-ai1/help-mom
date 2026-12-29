@@ -1,0 +1,110 @@
+---
+// The sales assistant of the landing pages: a floating button that opens a
+// chat panel, in which an automated assistant answers from its knowledge
+// base, in the visitor's browser, and hands off to a person on WhatsApp. The
+// panel says throughout that it is automated. Its script holds no text: it
+// reads everything it shows from `data-setup`, which holds the content with
+// the offer's placeholders filled, and `sales-assistant.css` draws it.
+import type Offer from "../../offer/Offer.ts";
+import type SalesAssistantContent from "../../salesAssistant/SalesAssistantContent.ts";
+import type SalesAssistantSetup from "../../salesAssistant/SalesAssistantSetup.ts";
+
+interface Props {
+  /** The assistant's content, the offer's placeholders already filled. */
+  content: SalesAssistantContent;
+  offer: Offer;
+  /** Where the page has the Windows waiting list. */
+  windowsWaitingListUrl: string;
+}
+
+const { content, offer, windowsWaitingListUrl } = Astro.props;
+const setup: SalesAssistantSetup = {
+  content,
+  whatsAppNumber: offer.whatsAppNumber,
+  email: offer.email,
+  windowsWaitingListUrl,
+};
+---
+
+<link rel="stylesheet" href="/assets/sales-assistant.css" />
+<div class="sales-assistant" data-setup={JSON.stringify(setup)}>
+  <button
+    type="button"
+    class="sales-assistant-launcher"
+    aria-expanded="false"
+    aria-controls="sales-assistant-panel"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"></path>
+    </svg>
+    <span>{content.launcherLabel}</span>
+  </button>
+  <section
+    id="sales-assistant-panel"
+    class="sales-assistant-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sales-assistant-title"
+    aria-describedby="sales-assistant-notice"
+    hidden
+  >
+    <header class="sales-assistant-header">
+      <h2 id="sales-assistant-title">{content.title}</h2>
+      <button
+        type="button"
+        class="sales-assistant-close"
+        aria-label={content.closeLabel}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </header>
+    <p id="sales-assistant-notice" class="sales-assistant-notice">
+      {content.automatedNotice}
+    </p>
+    {/* Assistive technology reads each reply as it is added. The log takes
+    the keyboard's focus, so that its arrow keys scroll it. */}
+    <div
+      class="sales-assistant-log"
+      role="log"
+      aria-live="polite"
+      aria-labelledby="sales-assistant-title"
+      tabindex="0"
+    ></div>
+    <div
+      class="sales-assistant-quick-replies"
+      role="group"
+      aria-label={content.quickRepliesLabel}
+    ></div>
+    <form class="sales-assistant-form">
+      <label class="sales-assistant-label" for="sales-assistant-message">
+        {content.messageLabel}
+      </label>
+      <input
+        id="sales-assistant-message"
+        type="text"
+        name="message"
+        autocomplete="off"
+        enterkeyhint="send"
+        maxlength="500"
+        placeholder={content.messagePlaceholder}
+      />
+      <button type="submit" aria-label={content.sendLabel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22 2L11 13"></path>
+          <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+        </svg>
+      </button>
+    </form>
+  </section>
+</div>
+<script>
+  import mountSalesAssistant from "../../salesAssistant/widget/mountSalesAssistant.ts";
+
+  for (const salesAssistant of document.querySelectorAll<HTMLElement>(
+    ".sales-assistant",
+  )) {
+    mountSalesAssistant(salesAssistant);
+  }
+</script>

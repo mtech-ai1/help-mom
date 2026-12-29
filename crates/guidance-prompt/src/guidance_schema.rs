@@ -17,8 +17,8 @@ pub fn guidance_schema(target_convention: TargetConvention) -> Value {
     let properties = json!({
         "language": {
             "type": "string",
-            "enum": ["it", "en", "lt", "es", "fr", "de", "pt", "pl"],
-            "description": "The language you write in for the user: it (Italian), en (English), lt (Lithuanian), es (Spanish), fr (French), de (German), pt (Portuguese) or pl (Polish)."
+            "enum": ["it", "en", "lt", "es", "fr", "de", "pt", "pl", "he"],
+            "description": "The language you write in for the user: it (Italian), en (English), lt (Lithuanian), es (Spanish), fr (French), de (German), pt (Portuguese), pl (Polish) or he (Hebrew)."
         },
         "kind": {
             "type": "string",

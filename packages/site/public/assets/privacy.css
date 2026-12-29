@@ -219,6 +219,29 @@
   color: var(--text);
 }
 
+/* On a right-to-left page a diagram is the same drawing, mirrored whole,
+   lines, heads and all, so that it flows from the right; its nodes, pills and
+   words are mirrored back where they stand, to read as they are, in the
+   page's direction. Every physical length under `.diagram` in this file is
+   therefore the left-to-right drawing's. */
+[dir="rtl"] .diagram {
+  direction: ltr;
+  scale: -1 1;
+}
+
+[dir="rtl"]
+  .diagram
+  > :is(
+    .diagram-end,
+    .diagram-pills,
+    .diagram-path-label,
+    .diagram-relay-server,
+    .diagram-relay-server-text
+  ) {
+  direction: rtl;
+  scale: -1 1;
+}
+
 .diagram-icon {
   flex: none;
   width: 18px;
@@ -596,7 +619,7 @@
 }
 
 .diagram-facts li + li {
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
 }
 
 .diagram-facts .diagram-icon {
@@ -792,7 +815,7 @@
   }
 
   .diagram-facts li + li {
-    border-left: none;
+    border-inline-start: none;
   }
 }
 
@@ -813,7 +836,7 @@
 
 .privacy-details ul,
 .privacy-details ol {
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 
 .privacy-details li + li {

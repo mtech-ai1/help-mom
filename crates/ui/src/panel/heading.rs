@@ -4,7 +4,8 @@ use std::sync::Arc;
 use eframe::egui::{Color32, FontId, Galley, Painter, pos2};
 
 use crate::panel::badge::Badge;
-use crate::panel::panel_painter::{PanelPainter, panel_layout_job};
+use crate::panel::panel_layout_job::panel_layout_job;
+use crate::panel::panel_painter::PanelPainter;
 use crate::theme::{BADGE_DIAMETER, BADGE_GAP, TEXT_SIZE, TITLE_SIZE};
 
 /// A title and, under it, its detail, after a badge when there is one, level
@@ -52,9 +53,8 @@ impl Heading<'_> {
         colour: Color32,
         max_lines: usize,
     ) -> Arc<Galley> {
-        let mut layout_job = panel_layout_job(text, font_id, colour, self.text_width_in(content_width));
-        layout_job.wrap.max_rows = max_lines;
-        painter.layout_job(layout_job)
+        let wrap_width = self.text_width_in(content_width);
+        painter.layout_job(panel_layout_job(painter.ctx(), text, font_id, colour, wrap_width, max_lines))
     }
 
     fn title_galley(&self, painter: &Painter, content_width: f32) -> Arc<Galley> {

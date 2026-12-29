@@ -1,5 +1,5 @@
 use cyrano_theme::{RED, TEXT, Typeface};
-use eframe::egui::{Label, RichText, Ui, vec2};
+use eframe::egui::{Ui, vec2};
 
 use crate::MicrophonePermission;
 use crate::permission::permissions_state::MicrophoneTestState;
@@ -11,7 +11,7 @@ use crate::setup::system_settings_drawing::system_settings_drawing;
 use crate::text::{SettingsText, SetupWizardText};
 use crate::widgets::{
     ButtonLook, LineIcon, level_bars, level_bars_width, numbered_instruction, settings_button,
-    settings_button_with_icon,
+    settings_button_with_icon, text_label,
 };
 
 const CONTROLS_HEIGHT: f32 = 96.0;
@@ -136,7 +136,7 @@ impl SetupApp {
 /// and below it.
 fn instruction(ui: &mut Ui, text: &str) {
     ui.add_space(INSTRUCTION_LEADING);
-    ui.add(Label::new(RichText::new(text).font(Typeface::regular(INSTRUCTION_SIZE)).color(TEXT)).wrap());
+    text_label(ui, text, Typeface::regular(INSTRUCTION_SIZE), TEXT);
     ui.add_space(INSTRUCTION_LEADING);
 }
 
@@ -144,5 +144,5 @@ fn instruction(ui: &mut Ui, text: &str) {
 /// without its cross ring: the status line reads from its own left, and
 /// would not stay centred.
 fn centred_failure(ui: &mut Ui, text: &str) {
-    ui.add(Label::new(RichText::new(text).font(Typeface::bold(BODY_SIZE)).color(RED)).wrap());
+    text_label(ui, text, Typeface::bold(BODY_SIZE), RED);
 }

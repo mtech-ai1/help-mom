@@ -27,6 +27,9 @@ impl<Value> InEveryLanguage<Value> {
             Language::German => &self.de,
             Language::Portuguese => &self.pt,
             Language::Polish => &self.pl,
+            // The site has no Hebrew, whose figures are written as the
+            // English ones.
+            Language::Hebrew => &self.en,
         }
     }
 }

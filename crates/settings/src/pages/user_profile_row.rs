@@ -5,7 +5,7 @@ use crate::pages::helper_row::{editable_portrait, small_name_field};
 use crate::pages::helpers_action::HelpersAction;
 use crate::pages::row_frame::row_frame;
 use crate::text::{HelpersPageText, TextFieldMenuText};
-use crate::widgets::{ButtonLook, settings_button};
+use crate::widgets::{ButtonLook, directed_layout, settings_button};
 
 /// The row of the user's own name and photo, which their helpers see: the
 /// photo, which opens the file dialog, the name's field, and the button that
@@ -20,7 +20,7 @@ pub(crate) fn user_profile_row(
         let photo_clicked =
             editable_portrait(ui, &user_profile_state.name, user_profile_state.photo.as_deref(), page_text);
         let mut action = photo_clicked.then_some(HelpersAction::PickUserPhoto);
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.with_layout(directed_layout(ui, Layout::right_to_left(Align::Center)), |ui| {
             let changed = user_profile_state.changed();
             if settings_button(ui, page_text.save, ButtonLook::Primary, changed).clicked() {
                 action = Some(HelpersAction::SaveUserProfile);

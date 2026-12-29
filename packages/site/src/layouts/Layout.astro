@@ -1,4 +1,5 @@
 ---
+import { existsSync } from "node:fs";
 import importedBenchmark from "../benchmarks/importedBenchmark.ts";
 import commit from "../commit.ts";
 import BrandCredit from "../components/BrandCredit.astro";
@@ -8,6 +9,7 @@ import BrandCredit from "../components/BrandCredit.astro";
 // menu of the languages, under the code of the page's own.
 import defaultLanguage from "../languages/defaultLanguage.ts";
 import type Language from "../languages/Language.ts";
+import languageDirection from "../languages/languageDirection.ts";
 import languages from "../languages/languages.ts";
 import type Page from "../languages/Page.ts";
 import pagePath from "../languages/pagePath.ts";
@@ -19,46 +21,77 @@ interface Props {
   /** The document's title, as the browser's tab and link previews show it. */
   title: string;
   description: string;
+  /**
+   * The root-relative path of a page that exists in this language only, such as
+   * a landing page: `page` then names the page that the other languages have in
+   * its place, which the menu of the languages leads to, and the page has no
+   * alternates.
+   */
+  singleLanguagePath?: string;
+  /** The brand's name in the header, where a page reads it from its content. */
+  brandName?: string;
 }
 
-const { language, page, title, description } = Astro.props;
+const {
+  language,
+  page,
+  title,
+  description,
+  singleLanguagePath,
+  brandName = "Cyrano",
+} = Astro.props;
 const translation = translations[language];
+const direction = languageDirection(language);
+const path = singleLanguagePath ?? pagePath(language, page);
+// A language whose link preview image `assets/marketing/render.sh` has not
+// rendered yet shows the default language's.
+const openGraphImageLanguage = existsSync(
+  new URL(`../../public/assets/og/og-${language}.png`, import.meta.url),
+)
+  ? language
+  : defaultLanguage;
 /** The footer's links to the site's pages, but for the page it is on. */
 const allFooterLinks: { page: Page; label: string }[] = [
   { page: "", label: translation.home },
   // The benchmarks page exists only once a run is imported.
-  ...(importedBenchmark
+  // A page of one language only leaves it out: with the home page's link
+  // beside it, the footer's bar would not fit a phone's width.
+  ...(importedBenchmark && singleLanguagePath === undefined
     ? [{ page: "benchmarks/" as const, label: translation.benchmarks }]
     : []),
   { page: "privacy/", label: translation.privacyPolicy },
 ];
 const footerLinks = allFooterLinks.filter(
-  (footerLink) => footerLink.page !== page,
+  (footerLink) => singleLanguagePath !== undefined || footerLink.page !== page,
 );
 const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={language}>
+<html lang={language} dir={direction}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="cyrano-commit" content={commit} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={absoluteUrl(pagePath(language, page))} />
-    {languages.map((alternateLanguage) => (
-      <link
-        rel="alternate"
-        hreflang={alternateLanguage}
-        href={absoluteUrl(pagePath(alternateLanguage, page))}
-      />
-    ))}
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href={absoluteUrl(pagePath(defaultLanguage, page))}
-    />
+    <link rel="canonical" href={absoluteUrl(path)} />
+    {singleLanguagePath === undefined && (
+      <>
+        {languages.map((alternateLanguage) => (
+          <link
+            rel="alternate"
+            hreflang={alternateLanguage}
+            href={absoluteUrl(pagePath(alternateLanguage, page))}
+          />
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={absoluteUrl(pagePath(defaultLanguage, page))}
+        />
+      </>
+    )}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -71,15 +104,17 @@ const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
       crossorigin
     />
     <link rel="stylesheet" href="/assets/site.css" />
+    {/* The Hebrew face, which only the Hebrew pages fetch. */}
+    {language === "he" && <link rel="stylesheet" href="/assets/hebrew.css" />}
     <slot name="head" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Cyrano" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={absoluteUrl(pagePath(language, page))} />
+    <meta property="og:url" content={absoluteUrl(path)} />
     <meta
       property="og:image"
-      content={absoluteUrl(`/assets/og/og-${language}.png`)}
+      content={absoluteUrl(`/assets/og/og-${openGraphImageLanguage}.png`)}
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -107,7 +142,7 @@ const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
       <div class="container">
         <a class="brand" href={pagePath(language, "")}>
           <img src="/assets/cyrano-logo.svg" alt="" width="516" height="373" />
-          <span>Cyrano</span>
+          <span>{brandName}</span>
         </a>
         <slot name="header-end" />
       </div>
@@ -115,8 +150,9 @@ const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
     <slot />
     <footer class="site-footer">
       <div class="container">
+        <slot name="before-footer-bar" />
         <div class="site-footer-bar">
-          <BrandCredit language={language} />
+          <BrandCredit language={language} brandName={brandName} />
           <div class="site-footer-end">
             <ul>
               {footerLinks.map((footerLink) => (
@@ -139,6 +175,7 @@ const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
                       <a
                         href={pagePath(linkLanguage, page)}
                         lang={linkLanguage}
+                        dir={languageDirection(linkLanguage)}
                         hreflang={linkLanguage}
                         aria-current={
                           linkLanguage === language ? "page" : undefined
@@ -155,6 +192,7 @@ const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
         </div>
       </div>
     </footer>
+    <slot name="after-footer" />
     {/* The footer's menu of languages closes on a click outside it, and on
     Escape. Scrolling within the page turns smooth at the visitor's first click
     or key, after the page has opened at its fragment, as `site.css` says. */}

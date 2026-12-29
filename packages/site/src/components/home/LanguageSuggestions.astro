@@ -1,9 +1,11 @@
 ---
 // The banners that suggest another language, on the default language's home
 // page only, with their stylesheet and their script, which shows the one that
-// matches the visitor's browser.
+// matches the visitor's browser, or their time zone where a language is
+// offered by it.
 import defaultLanguage from "../../languages/defaultLanguage.ts";
 import type Language from "../../languages/Language.ts";
+import languageDirection from "../../languages/languageDirection.ts";
 import pagePath from "../../languages/pagePath.ts";
 import languageSuggestions from "./languageSuggestions.ts";
 
@@ -12,6 +14,16 @@ interface Props {
 }
 
 const { language } = Astro.props;
+
+/**
+ * The time zones whose visitors are offered a language whatever their browser
+ * asks for first: the site sells in Israel, in Hebrew, and many browsers there
+ * are set to English. Both names of Israel's time zone, the current and the
+ * old.
+ */
+const SUGGESTED_IN_TIME_ZONES: Partial<Record<Language, string[]>> = {
+  he: ["Asia/Jerusalem", "Asia/Tel_Aviv"],
+};
 ---
 
 {language === defaultLanguage && (
@@ -25,7 +37,11 @@ const { language } = Astro.props;
     <div
       class="language-suggestion"
       data-suggest-language={suggestedLanguage}
+      data-suggest-time-zones={SUGGESTED_IN_TIME_ZONES[
+        suggestedLanguage as Language
+      ]?.join(" ")}
       lang={suggestedLanguage}
+      dir={languageDirection(suggestedLanguage as Language)}
       hidden
     >
       <div class="container">

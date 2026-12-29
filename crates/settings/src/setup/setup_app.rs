@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use cyrano_configuration::{AiProvider, ConfigurationDirectory};
 use cyrano_theme::{TEXT, Typeface};
 use eframe::egui::{
-    CentralPanel, Context, Frame, Label, Margin, Panel, RichText, TextureHandle, Theme, Ui, ViewportCommand, Visuals,
+    Align, CentralPanel, Context, Frame, Layout, Margin, Panel, TextureHandle, Theme, Ui, ViewportCommand, Visuals,
 };
 
 use crate::permission::permissions_state::PermissionsState;
@@ -14,10 +14,11 @@ use crate::save_outcome::SaveOutcome;
 use crate::settings_form::SettingsForm;
 use crate::settings_style::settings_style;
 use crate::settings_theme::TITLE_SIZE;
-use crate::setup::setup_frame::{FOOTER_HEIGHT, FOOTER_HORIZONTAL_MARGIN, HEADER_HEIGHT, HEADER_MARGIN, PAGE_MARGIN};
+use crate::setup::setup_frame::{FOOTER_HEIGHT, FOOTER_HORIZONTAL_MARGIN, PAGE_MARGIN};
 use crate::setup::setup_page::{PermissionPages, SetupPage};
 use crate::sidebar_logo::sidebar_logo;
-use crate::text::{SettingsText, SetupWizardText};
+use crate::text::{SettingsText, SetupWizardText, layout_direction};
+use crate::widgets::{directed_layout, text_label};
 use crate::window_chrome::close_control::close_control;
 use crate::window_chrome::window_frame::window_frame;
 use crate::{MicrophonePermission, ProviderKeyVerdict, SetupWizardCapabilities, SetupWizardOutcome};
@@ -180,7 +181,7 @@ impl SetupApp {
             SetupPage::Preferences => setup_wizard_text.preferences_title,
             SetupPage::FirstTry => setup_wizard_text.first_try_title,
         };
-        ui.add(Label::new(RichText::new(title).font(Typeface::bold(TITLE_SIZE)).color(TEXT)).wrap());
+        text_label(ui, title, Typeface::bold(TITLE_SIZE), TEXT);
         ui.add_space(TITLE_GAP - ui.spacing().item_spacing.y);
         match self.page {
             SetupPage::AiProvider => self.ai_provider_page(ui, text),
@@ -206,16 +207,13 @@ impl eframe::App for SetupApp {
         let language = self.form.configuration_file.language();
         let text = SettingsText::of(language);
         let setup_wizard_text = SetupWizardText::of(language);
+        // The wizard runs as its language is written.
+        layout_direction(language).install(ui.ctx());
         // The window has no title bar: it draws its own rounded frame, which
         // the header, the page and the footer lie on without lines between
         // them.
         window_frame(ui);
-        Panel::top("setup_header")
-            .resizable(false)
-            .show_separator_line(false)
-            .exact_size(HEADER_HEIGHT)
-            .frame(Frame::new().inner_margin(HEADER_MARGIN))
-            .show(ui, |ui| self.header(ui, setup_wizard_text));
+        self.header_panel(ui, setup_wizard_text);
         let can_go_on = self.can_go_on(ui.ctx());
         let shown_page = self.page;
         Panel::bottom("setup_footer")
@@ -231,9 +229,12 @@ impl eframe::App for SetupApp {
         {
             permissions_state.stop_microphone_test();
         }
-        CentralPanel::default()
-            .frame(Frame::new().inner_margin(PAGE_MARGIN))
-            .show(ui, |ui| self.page_contents(ui, text, setup_wizard_text));
+        CentralPanel::default().frame(Frame::new().inner_margin(PAGE_MARGIN)).show(ui, |ui| {
+            // Every row of the page starts where this column does.
+            ui.with_layout(directed_layout(ui, Layout::top_down(Align::Min)), |ui| {
+                self.page_contents(ui, text, setup_wizard_text);
+            });
+        });
         // Closing leaves the setup unfinished: the wizard opens again at the
         // next start.
         close_control(ui, text.close);

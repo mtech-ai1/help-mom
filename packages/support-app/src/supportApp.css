@@ -34,7 +34,16 @@
   --text: #ffffff;
   --secondary-text: #c8ccd2;
   --outline: #9aa0a8;
+  /* Which way is forward across the page: 1 towards the right, where a language
+     written from left to right goes on, and -1 towards the left. For what has
+     no logical property of its own: the pages' push, and the icons that
+     point forward. */
+  --forward: 1;
   color-scheme: dark;
+}
+
+:root[dir="rtl"] {
+  --forward: -1;
 }
 
 * {
@@ -49,6 +58,15 @@ body {
   color: var(--text);
   font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
   line-height: 1.35;
+}
+
+/* Atkinson Hyperlegible has no Hebrew letters: these are the fonts that
+   Windows, Apple's systems, and Android and Linux draw them with, and
+   Atkinson stays for the Latin letters and the digits among them. */
+:lang(he) {
+  font-family:
+    "Atkinson Hyperlegible", "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew",
+    Arial, sans-serif;
 }
 
 ::selection {
@@ -248,7 +266,7 @@ p {
   cursor: default;
 }
 
-/* A row of buttons, the main one last, on the right. */
+/* A row of buttons, the main one last, where the line ends. */
 .buttons {
   display: flex;
   flex-wrap: wrap;
@@ -261,8 +279,8 @@ p {
   justify-content: center;
 }
 
-/* At the foot of a page, "Back" on the left and the main action on the
-   right. */
+/* At the foot of a page, "Back" where the line starts and the main action
+   where it ends. */
 .buttons-apart {
   justify-content: space-between;
 }
@@ -321,7 +339,8 @@ p {
   border-color: var(--red);
 }
 
-/* The pairing code, across its column. */
+/* The pairing code, across its column. Its field is written from left to
+   right in every language, as digits are read. */
 .code-input {
   width: 100%;
   font-size: 30px;
@@ -347,7 +366,7 @@ p {
   gap: 8px;
   font-size: 17px;
   font-weight: 700;
-  text-align: left;
+  text-align: start;
 }
 
 /* As tall as the text's first line, so that the icon centres on it. */
@@ -366,7 +385,7 @@ p {
   background: var(--surface);
   border: 2px solid var(--outline);
   border-radius: 16px;
-  text-align: left;
+  text-align: start;
 }
 
 .framed-message svg {
@@ -517,6 +536,12 @@ p {
   font-size: 20px;
 }
 
+/* An arrow or a chevron that points forward: to the left where the language is
+   written from right to left. */
+.icon-forward {
+  transform: scaleX(var(--forward));
+}
+
 /* Choices: rows of an icon's tile, a label and an arrow, all of one height.
    The main one is yellow. */
 
@@ -538,7 +563,7 @@ p {
   font-family: inherit;
   /* A button's own is the system's. */
   line-height: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -654,8 +679,9 @@ p {
 }
 
 /* The pages before unlocking push one another across the screen, as an app's
-   screens do: going forward, the new page comes in from the right as the one
-   it replaces leaves to the left; going back, the other way. The leaving page
+   screens do: going forward, the new page comes in from where the line ends,
+   the right in English and the left in Hebrew, as the one it replaces leaves
+   to where the line starts; going back, the other way. The leaving page
    lies over the entering one at the top of the pages' place; the app clips
    both at the screen's edges. */
 .key-pages {
@@ -665,48 +691,47 @@ p {
 .page-leaving {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   pointer-events: none;
 }
 
 .page-entering-forward {
-  animation: page-from-right 0.32s cubic-bezier(0.2, 0, 0, 1);
+  animation: page-from-end 0.32s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .page-leaving-forward {
-  animation: page-to-left 0.32s cubic-bezier(0.2, 0, 0, 1) forwards;
+  animation: page-to-start 0.32s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 .page-entering-back {
-  animation: page-from-left 0.32s cubic-bezier(0.2, 0, 0, 1);
+  animation: page-from-start 0.32s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .page-leaving-back {
-  animation: page-to-right 0.32s cubic-bezier(0.2, 0, 0, 1) forwards;
+  animation: page-to-end 0.32s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
-@keyframes page-from-right {
+@keyframes page-from-end {
   from {
-    transform: translateX(100vw);
+    transform: translateX(calc(var(--forward) * 100vw));
   }
 }
 
-@keyframes page-to-left {
+@keyframes page-to-start {
   to {
-    transform: translateX(-100vw);
+    transform: translateX(calc(var(--forward) * -100vw));
   }
 }
 
-@keyframes page-from-left {
+@keyframes page-from-start {
   from {
-    transform: translateX(-100vw);
+    transform: translateX(calc(var(--forward) * -100vw));
   }
 }
 
-@keyframes page-to-right {
+@keyframes page-to-end {
   to {
-    transform: translateX(100vw);
+    transform: translateX(calc(var(--forward) * 100vw));
   }
 }
 
@@ -838,7 +863,11 @@ p {
   }
 }
 
-/* A remote support session. */
+/* A remote support session. The user's screen and what lies on it, the box
+   that the helper draws, the toolbar and the minimap, are placed in the
+   screen's own coordinates, from its left edge: they keep their physical
+   places in every language, and only the text and the rows around them follow
+   the language's direction. */
 
 /* A finger's long press draws, in either layout: it must not select the
    page's text, or open the browser's callout over it. */
@@ -878,6 +907,7 @@ p {
   touch-action: none;
 }
 
+/* The user's screen is theirs, not the helper's page: it never mirrors. */
 .screen {
   position: absolute;
   left: 0;
@@ -1182,6 +1212,22 @@ p {
     justify-content: flex-end;
     gap: 8px;
   }
+
+  /* The rail stays at the right where the language is written from right to
+     left, as the floating toolbar does: a grid's columns count from the right
+     there, so the stage and the rail swap theirs. */
+  [dir="rtl"] .remote-support-session-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  [dir="rtl"] .remote-support-session-bar .stage-frame {
+    grid-column: 2;
+  }
+
+  [dir="rtl"] .remote-support-session-bar .remote-support-session-top,
+  [dir="rtl"] .remote-support-session-bar .remote-support-session-bottom {
+    grid-column: 1;
+  }
 }
 
 /* The rail needs about 295 of height. On a shorter phone, it drops the
@@ -1208,8 +1254,7 @@ p {
    stay centred. */
 .gesture-hints {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  inset-inline: 8px;
   bottom: 20px;
   padding: 0 44px;
   font-size: 14px;
@@ -1234,7 +1279,7 @@ p {
 .gesture-hints-close {
   position: absolute;
   top: 50%;
-  right: 0;
+  inset-inline-end: 0;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -1263,6 +1308,7 @@ p {
   }
 }
 
+/* A map of the user's screen, in its top right corner in every language. */
 .minimap {
   position: absolute;
   right: 12px;

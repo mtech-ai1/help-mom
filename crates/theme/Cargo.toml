@@ -11,3 +11,4 @@ publish.workspace = true
 eframe.workspace = true
 # Decodes the helpers' photos, which are JPEGs.
 image = { workspace = true, features = ["jpeg"] }
+unicode-bidi.workspace = true

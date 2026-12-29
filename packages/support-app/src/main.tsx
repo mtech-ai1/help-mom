@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import SavedNames from "./app/SavedNames.ts";
 import initSupportWasm from "./generated/support-wasm/cyrano_support_wasm.js";
 import relayUrl from "./relayServer/relayUrl.ts";
+import setDocumentLanguage from "./setDocumentLanguage.ts";
 import SupportApp from "./SupportApp.tsx";
 import chooseLanguage from "./texts/chooseLanguage.ts";
 import TextsContext from "./texts/TextsContext.ts";
@@ -14,7 +15,7 @@ if (rootElement === null) {
   throw new Error("index.html has no #root.");
 }
 const texts = textsFor(chooseLanguage(navigator.languages));
-document.documentElement.lang = texts.language;
+setDocumentLanguage(texts.language);
 
 await initSupportWasm();
 createRoot(rootElement).render(

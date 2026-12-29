@@ -1,12 +1,14 @@
 use crate::placement_gallery::GalleryCase;
+use crate::placement_gallery::hebrew_cases::hebrew_cases;
 use crate::placement_gallery::long_text_cases::long_text_cases;
 use crate::placement_gallery::panel_cases::panel_cases;
 use crate::placement_gallery::target_cases::target_cases;
 
 /// Every case of the placement gallery, in the order of its index: where the
-/// target is, then what the panel holds, then long indications.
+/// target is, then what the panel holds, then long indications, then the
+/// panel from right to left.
 pub(crate) fn gallery_cases() -> Vec<GalleryCase> {
-    target_cases().into_iter().chain(panel_cases()).chain(long_text_cases()).collect()
+    target_cases().into_iter().chain(panel_cases()).chain(long_text_cases()).chain(hebrew_cases()).collect()
 }
 
 #[cfg(test)]

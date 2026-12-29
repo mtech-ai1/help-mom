@@ -1,0 +1,23 @@
+---
+// The pain, in the audience's own words: the moments they know, one under the
+// other, and the line that takes the blame off them.
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  pain: CollectionEntry<"landingPages">["data"]["pain"];
+}
+
+const { pain } = Astro.props;
+---
+
+<section class="landing-section" aria-labelledby="landing-pain-heading">
+  <div class="container landing-narrow">
+    <h2 id="landing-pain-heading">{pain.heading}</h2>
+    <ul class="landing-pain-points">
+      {pain.points.map((point) => (
+        <li>{point}</li>
+      ))}
+    </ul>
+    <p class="landing-pain-closing">{pain.closing}</p>
+  </div>
+</section>

@@ -1,5 +1,6 @@
 use std::f32::consts::PI;
 
+use cyrano_theme::LayoutDirection;
 use eframe::egui::{Color32, Painter, Pos2, Rect, Stroke, StrokeKind, pos2};
 
 /// The design system's line icons, drawn with the painter on a grid of 24 by 24, so
@@ -41,7 +42,8 @@ pub(crate) enum LineIcon {
     Bin,
     /// A camera: choosing a photo.
     Camera,
-    /// A speaker with a sound wave: listening to a voice.
+    /// A speaker with a sound wave: listening to a voice. Its sound goes
+    /// the way the window's lines run.
     Speaker,
 }
 
@@ -63,7 +65,35 @@ impl LineIcon {
     pub(crate) fn paint(self, painter: &Painter, rect: Rect, colour: Color32, line_width: f32) {
         let scale = rect.width() / 24.0;
         let stroke = Stroke::new(line_width * scale, colour);
-        let point = |(x, y): (f32, f32)| -> Pos2 { pos2(rect.left() + x * scale, rect.top() + y * scale) };
+        // Only what shows a direction is turned in a window that runs from
+        // right to left: a tick or a clock's hands are the same there.
+        let turned = match self {
+            LineIcon::Speaker => LayoutDirection::of(painter.ctx()).is_right_to_left(),
+            LineIcon::Key
+            | LineIcon::Sliders
+            | LineIcon::History
+            | LineIcon::People
+            | LineIcon::Shield
+            | LineIcon::Cog
+            | LineIcon::Microphone
+            | LineIcon::Screen
+            | LineIcon::Tick
+            | LineIcon::Exclamation
+            | LineIcon::InfoRing
+            | LineIcon::TickRing
+            | LineIcon::CrossRing
+            | LineIcon::AttentionRing
+            | LineIcon::Restart
+            | LineIcon::Close
+            | LineIcon::Plus
+            | LineIcon::Pencil
+            | LineIcon::Bin
+            | LineIcon::Camera => false,
+        };
+        let point = |(x, y): (f32, f32)| -> Pos2 {
+            let x = if turned { 24.0 - x } else { x };
+            pos2(rect.left() + x * scale, rect.top() + y * scale)
+        };
         let line = |points: Vec<(f32, f32)>| painter.line(points.into_iter().map(point).collect(), stroke);
         let circle = |centre: (f32, f32), radius: f32| painter.circle_stroke(point(centre), radius * scale, stroke);
         // A rectangle with rounded corners, from its top left corner.

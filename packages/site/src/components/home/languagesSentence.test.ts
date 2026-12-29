@@ -11,9 +11,10 @@ it("names English, Spanish and French in English, before the number of the other
   expect(sentence).toEqual({
     beforeOtherLanguages: "Available in English, Spanish, French ",
     conjunctionBeforeOtherLanguages: "and ",
-    otherLanguagesPhrase: "5 other languages",
+    otherLanguagesPhrase: "6 other languages",
     afterOtherLanguages: ".",
-    otherLanguageList: "German, Italian, Lithuanian, Polish and Portuguese",
+    otherLanguageList:
+      "German, Hebrew, Italian, Lithuanian, Polish and Portuguese",
   });
 });
 
@@ -43,5 +44,15 @@ it("takes the plural form that the page's language uses for the number of the ot
   );
 
   // Verify
-  expect(sentence.otherLanguagesPhrase).toBe("5 innych");
+  expect(sentence.otherLanguagesPhrase).toBe("6 innych");
+});
+
+it("names Hebrew first on the Hebrew page, in Hebrew", () => {
+  // Exercise
+  const sentence = languagesSentence("he", "זמין ב{languages}.", {
+    other: "עוד {count} שפות",
+  });
+
+  // Verify
+  expect(sentence.beforeOtherLanguages).toBe("זמין בעברית, אנגלית, ספרדית ");
 });
